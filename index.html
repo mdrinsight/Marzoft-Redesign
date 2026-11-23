@@ -25198,11 +25198,12 @@
                     </div>
 
                     <!-- Closing statement below the window -->
-                    <div class="decision-closing">
+                  <div class="decision-closing">
                         <span class="decision-rule" aria-hidden="true"></span>
                         <span class="decision-statement">If they don't find you, you've already lost them.</span>
                     </div>
                 </div>
+            </div> <!-- Close .container -->
         </section>
 
         <!-- ==========================================================================
@@ -28515,20 +28516,27 @@
             updateSend();
         })();
 
-        // 13. Global Auth State UI Manager - Personalized Greeting & Dashboard Routing
+      
+        // ======================================================================
+        // 13. GLOBAL AUTH & UNIVERSAL WELCOME CINEMATIC OVERLAY
+        // ======================================================================
         (async () => {
             const api = window.marzoftBackend || window.MarzoftSupabase || window.marzoftSupabase;
-            if (!api || !api.client) return;
+            let session = null;
+            if (api && api.client) {
+                try {
+                    const authRes = await api.client.auth.getSession();
+                    session = authRes?.data?.session || null;
+                } catch (e) {}
+            }
 
-            try {
-                const { data: { session } } = await api.client.auth.getSession();
-                if (!session?.user) return; // Not logged in
+            const isLoggedIn = Boolean(session?.user);
+            const user = session?.user;
+            const fullName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || '';
+            const firstName = fullName ? fullName.split(' ')[0] : '';
 
-                const user = session.user;
-                const fullName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'there';
-                const firstName = fullName.split(' ')[0];
-
-                // 1. Update Login Buttons to "Dashboard"
+            // 1. If logged in, route nav login buttons directly to client-dashboard.html
+            if (isLoggedIn) {
                 document.querySelectorAll('[data-auth-portal-open]').forEach(btn => {
                     const hasIcon = btn.querySelector('i');
                     if (hasIcon) {
@@ -28536,312 +28544,161 @@
                     } else {
                         btn.innerHTML = `<i class="fa-solid fa-user" style="margin-right: 6px;"></i> Dashboard`;
                     }
-
-                    // Prevent portal from opening, redirect to dashboard instead
                     btn.removeAttribute('data-auth-portal-open');
-
-                    // Clone the node to strip all existing JS event listeners
                     const newBtn = btn.cloneNode(true);
                     btn.parentNode.replaceChild(newBtn, btn);
-
                     newBtn.addEventListener('click', (e) => {
                         e.preventDefault();
                         e.stopPropagation();
                         window.location.href = 'client-dashboard.html';
                     });
                 });
-
-                // 2. The Ultimate Snappy Cinematic Reveal
-                if (!sessionStorage.getItem('marzoft_greeted_v17')) {
-                    sessionStorage.setItem('marzoft_greeted_v17', 'true');
-
-                    const overlay = document.createElement('div');
-                    overlay.style.cssText = `
-                        position: fixed; inset: 0; z-index: 999999;
-                        background: rgba(255, 255, 255, 0.45); 
-                        backdrop-filter: blur(40px) saturate(120%);
-                        -webkit-backdrop-filter: blur(40px) saturate(120%);
-                        display: flex; flex-direction: column; align-items: center; justify-content: center;
-                        opacity: 0; transition: opacity 0.8s ease-out;
-                        pointer-events: none; overflow: hidden;
-                    `;
-
-                    const style = document.createElement('style');
-                    style.textContent = `
-                        @keyframes mzAuraFloatFast { 0% { transform: translate(-50%, -50%) scale(1); } 100% { transform: translate(-50%, -50%) scale(1.1); } }
-                        @keyframes mzCinematicFocusFast { 
-                            0% { transform: scale(1.05) translateY(15px); opacity: 0; letter-spacing: -0.01em; } 
-                            100% { transform: scale(1) translateY(0); opacity: 1; letter-spacing: -0.06em; } 
-                        }
-                        @keyframes mzTextFadeUpFast {
-                            0% { opacity: 0; transform: translateY(10px); }
-                            100% { opacity: 1; transform: translateY(0); }
-                        }
-                        @keyframes mzGradientShimmerFast {
-                            0% { background-position: 0% 50%; }
-                            100% { background-position: 200% 50%; }
-                        }
-                    `;
-                    overlay.appendChild(style);
-
-                    // Deep Glowing Orb
-                    const orb = document.createElement('div');
-                    orb.style.cssText = `
-                        position: absolute; width: 85vw; height: 85vw; border-radius: 50%;
-                        background: radial-gradient(circle, rgba(37,99,235,0.22) 0%, rgba(37,99,235,0) 65%);
-                        top: 50%; left: 50%; transform: translate(-50%, -50%);
-                        pointer-events: none;
-                        animation: mzAuraFloatFast 4s ease-in-out infinite alternate; z-index: 1;
-                    `;
-
-                    const textWrapper = document.createElement('div');
-                    textWrapper.style.cssText = `
-                        position: relative; z-index: 10; text-align: center; 
-                        display: flex; flex-direction: column; align-items: center; justify-content: center; 
-                        width: 100%; padding: 0 20px;
-                    `;
-
-                    // "Hello," - Darker, highly visible, elegant
-                    const eyebrow = document.createElement('div');
-                    eyebrow.style.cssText = `
-                        font-family: 'Newsreader', Georgia, serif; font-style: italic; 
-                        font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 500; 
-                        color: #0F172A; opacity: 0; 
-                        animation: mzTextFadeUpFast 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
-                        margin-bottom: -0.15em;
-                    `;
-                    eyebrow.innerHTML = `Hello,`;
-
-                    // The Name: Massive, Iridescent Blue/Purple Gradient
-                    const nameDisplay = document.createElement('div');
-                    nameDisplay.style.cssText = `
-                        font-family: 'Instrument Serif', Georgia, serif; 
-                        font-style: italic; font-weight: 400; 
-                        font-size: clamp(5.5rem, 20vw, 15rem); 
-                        line-height: 1; 
-                        color: transparent; 
-                        background: linear-gradient(135deg, #0B1020 0%, #3b82f6 40%, #1e40af 60%, #172554 100%);
-                        background-size: 200% auto;
-                        -webkit-background-clip: text; 
-                        background-clip: text; 
-                        padding-right: 0.05em; padding-bottom: 0.1em;
-                        animation: 
-                            mzCinematicFocusFast 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both,
-                            mzGradientShimmerFast 5s linear infinite;
-                        max-width: 95vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-                    `;
-                    nameDisplay.innerText = firstName + ".";
-
-                    // The Slogan - Color perfectly matched to "Hello,"
-                    const subtext = document.createElement('div');
-                    subtext.style.cssText = `
-                        font-family: var(--font-sans, sans-serif); 
-                        font-size: clamp(0.75rem, 1.5vw, 1rem); 
-                        font-weight: 600; color: #0F172A; 
-                        letter-spacing: 0.15em; text-transform: uppercase;
-                        margin-top: 5px;
-                        opacity: 0; animation: mzTextFadeUpFast 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
-                    `;
-                    subtext.innerHTML = `Let's build an experience <span style="font-weight: 800;">they won't forget.</span>`;
-
-                    textWrapper.appendChild(eyebrow);
-                    textWrapper.appendChild(nameDisplay);
-                    textWrapper.appendChild(subtext);
-
-                    overlay.appendChild(orb);
-                    overlay.appendChild(textWrapper);
-                    document.body.appendChild(overlay);
-
-                    // Fire the Reveal
-                    requestAnimationFrame(() => {
-                        overlay.style.opacity = '1';
-                    });
-
-                    // Snappy dissolve
-                    setTimeout(() => {
-                        overlay.style.opacity = '0';
-                        textWrapper.style.transform = 'scale(1.02)';
-                        textWrapper.style.transition = 'all 0.8s ease-out';
-                        setTimeout(() => overlay.remove(), 800);
-                    }, 2400);
-                }
-            } catch (err) {
-                console.error("Auth UI Sync Error:", err);
             }
-        })();
 
-        // ======================================================================
-        // THEME SWITCHER ENGINE (LIGHT / DARK)
-        // ======================================================================
-        window.applyTheme = (theme) => {
-            const isDark = theme === 'dark';
-            document.documentElement.classList.toggle('dark', isDark);
-            document.documentElement.dataset.theme = theme;
-            localStorage.setItem('marzoft-theme', theme);
-            localStorage.setItem('mz_theme', theme);
-        };
+            // 2. Universal Welcome Screen (Fires on every visit / refresh)
+            const isDark = document.documentElement.classList.contains('dark') || document.documentElement.dataset.theme === 'dark';
+            const overlay = document.createElement('div');
+            overlay.id = 'marzoft-universal-greeting';
+            overlay.style.cssText = `
+                position: fixed; inset: 0; z-index: 999999;
+                background: ${isDark ? 'rgba(5, 9, 24, 0.75)' : 'rgba(255, 255, 255, 0.52)'}; 
+                backdrop-filter: blur(40px) saturate(130%);
+                -webkit-backdrop-filter: blur(40px) saturate(130%);
+                display: flex; flex-direction: column; align-items: center; justify-content: center;
+                opacity: 0; transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+                overflow: hidden; pointer-events: ${isLoggedIn ? 'none' : 'auto'};
+            `;
 
-        window.toggleTheme = () => {
-            const currentIsDark = document.documentElement.classList.contains('dark') || document.documentElement.dataset.theme === 'dark';
-            const nextTheme = currentIsDark ? 'light' : 'dark';
-            window.applyTheme(nextTheme);
-        };
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes mzAuraFloatFast { 0% { transform: translate(-50%, -50%) scale(1); } 100% { transform: translate(-50%, -50%) scale(1.1); } }
+                @keyframes mzCinematicFocusFast { 
+                    0% { transform: scale(1.05) translateY(15px); opacity: 0; } 
+                    100% { transform: scale(1) translateY(0); opacity: 1; } 
+                }
+                @keyframes mzTextFadeUpFast {
+                    0% { opacity: 0; transform: translateY(10px); }
+                    100% { opacity: 1; transform: translateY(0); }
+                }
+                @keyframes mzGradientShimmerFast {
+                    0% { background-position: 0% 50%; }
+                    100% { background-position: 200% 50%; }
+                }
+            `;
+            overlay.appendChild(style);
 
-        // The single theme-toggle listener is registered after the auth UI manager below.
+            // Ambient background glow orb
+            const orb = document.createElement('div');
+            orb.style.cssText = `
+                position: absolute; width: 85vw; height: 85vw; border-radius: 50%;
+                background: radial-gradient(circle, rgba(37,99,235,${isDark ? '0.35' : '0.22'}) 0%, rgba(37,99,235,0) 65%);
+                top: 50%; left: 50%; transform: translate(-50%, -50%);
+                pointer-events: none;
+                animation: mzAuraFloatFast 4s ease-in-out infinite alternate; z-index: 1;
+            `;
 
-        // 13. Global Auth State UI Manager - Personalized Greeting & Dashboard Routing
-        (async () => {
-            const api = window.marzoftBackend || window.MarzoftSupabase || window.marzoftSupabase;
-            if (!api || !api.client) return;
+            const textWrapper = document.createElement('div');
+            textWrapper.style.cssText = `
+                position: relative; z-index: 10; text-align: center; 
+                display: flex; flex-direction: column; align-items: center; justify-content: center; 
+                width: 100%; padding: 0 20px;
+            `;
 
-            try {
-                const { data: { session } } = await api.client.auth.getSession();
-                if (!session?.user) return; // Not logged in
+           // Eyebrow ("Hello,")
+            const eyebrow = document.createElement('div');
+            eyebrow.style.cssText = `
+                font-family: 'Newsreader', Georgia, serif; font-style: italic; 
+                font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 500; 
+                color: ${isDark ? '#F1F5F9' : '#0F172A'}; opacity: 0; 
+                animation: mzTextFadeUpFast 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+                margin-bottom: -0.1em;
+            `;
+            eyebrow.innerHTML = `Hello,`;
 
-                const user = session.user;
-                const fullName = user.user_metadata?.full_name || user.email?.split('@')[0] || 'there';
-                const firstName = fullName.split(' ')[0];
+            // Option 3: "Client." for guests / FirstName for logged-in users
+            const nameDisplay = document.createElement('div');
+            const mainText = isLoggedIn ? (firstName + ".") : "Client.";
+            const mainFontSize = isLoggedIn ? 'clamp(5.5rem, 20vw, 15rem)' : 'clamp(5rem, 16vw, 12rem)';
 
-                // 1. Update Login Buttons to "Dashboard"
-                document.querySelectorAll('[data-auth-portal-open]').forEach(btn => {
-                    const hasIcon = btn.querySelector('i');
-                    if (hasIcon) {
-                        btn.innerHTML = `<i><i class="fa-solid fa-user" style="font-size: inherit;"></i></i> Dashboard`;
-                    } else {
-                        btn.innerHTML = `<i class="fa-solid fa-user" style="margin-right: 6px;"></i> Dashboard`;
-                    }
+            nameDisplay.style.cssText = `
+                font-family: 'Instrument Serif', Georgia, serif; 
+                font-style: italic; font-weight: 400; 
+                font-size: ${mainFontSize}; 
+                line-height: 1; 
+                letter-spacing: -0.04em;
+                color: transparent; 
+                background: ${isDark ? 'linear-gradient(135deg, #FFFFFF 0%, #60A5FA 45%, #3B82F6 70%, #93C5FD 100%)' : 'linear-gradient(135deg, #0B1020 0%, #2563EB 40%, #1D4ED8 65%, #0B1020 100%)'};
+                background-size: 200% auto;
+                -webkit-background-clip: text; 
+                background-clip: text; 
+                padding-right: 0.05em; padding-bottom: 0.08em;
+                animation: 
+                    mzCinematicFocusFast 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both,
+                    mzGradientShimmerFast 5s linear infinite;
+                max-width: 95vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            `;
+            nameDisplay.innerText = mainText;
 
-                    // Prevent portal from opening, redirect to dashboard instead
-                    btn.removeAttribute('data-auth-portal-open');
+            // Subtitle row: Slogan if logged in; "OPEN PORTAL →" button if guest
+            const subtext = document.createElement('div');
+            subtext.style.cssText = `
+                font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif); 
+                font-size: clamp(0.75rem, 1.5vw, 1rem); 
+                font-weight: 600; color: ${isDark ? '#94A3B8' : '#0F172A'}; 
+                letter-spacing: 0.15em; text-transform: uppercase;
+                margin-top: 10px;
+                opacity: 0; animation: mzTextFadeUpFast 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+            `;
 
-                    // Clone the node to strip all existing JS event listeners
-                    const newBtn = btn.cloneNode(true);
-                    btn.parentNode.replaceChild(newBtn, btn);
+           if (isLoggedIn) {
+                subtext.innerHTML = `Let's build an experience <span style="font-weight: 800; color: ${isDark ? '#FFFFFF' : '#0B1020'};">they won't forget.</span>`;
+            } else {
+                subtext.innerHTML = `
+                    <button id="mzWelcomeSignInTrigger" style="
+                        pointer-events: auto; cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+                        padding: 13px 32px; border-radius: 999px; background: #2563EB; color: #FFFFFF; font-weight: 800;
+                        font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; border: none;
+                        box-shadow: 0 10px 25px rgba(37,99,235,0.38); transition: transform 0.25s ease, background 0.25s ease;
+                    ">
+                        Sign In to Dashboard <span style="font-size: 1.1rem; line-height: 1;">→</span>
+                    </button>
+                `;
+            }
 
-                    newBtn.addEventListener('click', (e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        window.location.href = 'client-dashboard.html';
-                    });
+            textWrapper.appendChild(eyebrow);
+            textWrapper.appendChild(nameDisplay);
+            textWrapper.appendChild(subtext);
+            overlay.appendChild(orb);
+            overlay.appendChild(textWrapper);
+            document.body.appendChild(overlay);
+
+            // Smooth entrance
+            requestAnimationFrame(() => {
+                overlay.style.opacity = '1';
+            });
+
+            const dismissOverlay = () => {
+                overlay.style.opacity = '0';
+                textWrapper.style.transform = 'scale(1.02)';
+                textWrapper.style.transition = 'all 0.7s ease-out';
+                setTimeout(() => overlay.remove(), 700);
+            };
+
+            // If guest clicks "Sign In to Client Dashboard", immediately open portal
+            const signInBtn = subtext.querySelector('#mzWelcomeSignInTrigger');
+            if (signInBtn) {
+                signInBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dismissOverlay();
+                    const portalTrigger = document.querySelector('[data-auth-portal-open]');
+                    if (portalTrigger) portalTrigger.click();
                 });
-
-                // 2. The Ultimate Snappy Cinematic Reveal
-                if (!sessionStorage.getItem('marzoft_greeted_v17')) {
-                    sessionStorage.setItem('marzoft_greeted_v17', 'true');
-
-                    const overlay = document.createElement('div');
-                    overlay.style.cssText = `
-                        position: fixed; inset: 0; z-index: 999999;
-                        background: rgba(255, 255, 255, 0.45); 
-                        backdrop-filter: blur(40px) saturate(120%);
-                        -webkit-backdrop-filter: blur(40px) saturate(120%);
-                        display: flex; flex-direction: column; align-items: center; justify-content: center;
-                        opacity: 0; transition: opacity 0.8s ease-out;
-                        pointer-events: none; overflow: hidden;
-                    `;
-
-                    const style = document.createElement('style');
-                    style.textContent = `
-                        @keyframes mzAuraFloatFast { 0% { transform: translate(-50%, -50%) scale(1); } 100% { transform: translate(-50%, -50%) scale(1.1); } }
-                        @keyframes mzCinematicFocusFast { 
-                            0% { transform: scale(1.05) translateY(15px); opacity: 0; letter-spacing: -0.01em; } 
-                            100% { transform: scale(1) translateY(0); opacity: 1; letter-spacing: -0.06em; } 
-                        }
-                        @keyframes mzTextFadeUpFast {
-                            0% { opacity: 0; transform: translateY(10px); }
-                            100% { opacity: 1; transform: translateY(0); }
-                        }
-                        @keyframes mzGradientShimmerFast {
-                            0% { background-position: 0% 50%; }
-                            100% { background-position: 200% 50%; }
-                        }
-                    `;
-                    overlay.appendChild(style);
-
-                    // Deep Glowing Orb
-                    const orb = document.createElement('div');
-                    orb.style.cssText = `
-                        position: absolute; width: 85vw; height: 85vw; border-radius: 50%;
-                        background: radial-gradient(circle, rgba(37,99,235,0.22) 0%, rgba(37,99,235,0) 65%);
-                        top: 50%; left: 50%; transform: translate(-50%, -50%);
-                        pointer-events: none;
-                        animation: mzAuraFloatFast 4s ease-in-out infinite alternate; z-index: 1;
-                    `;
-
-                    const textWrapper = document.createElement('div');
-                    textWrapper.style.cssText = `
-                        position: relative; z-index: 10; text-align: center; 
-                        display: flex; flex-direction: column; align-items: center; justify-content: center; 
-                        width: 100%; padding: 0 20px;
-                    `;
-
-                    // "Hello," - Darker, highly visible, elegant
-                    const eyebrow = document.createElement('div');
-                    eyebrow.style.cssText = `
-                        font-family: 'Newsreader', Georgia, serif; font-style: italic; 
-                        font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 500; 
-                        color: #0F172A; opacity: 0; 
-                        animation: mzTextFadeUpFast 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
-                        margin-bottom: -0.15em;
-                    `;
-                    eyebrow.innerHTML = `Hello,`;
-
-                    // The Name: Massive, Iridescent Blue/Purple Gradient
-                    const nameDisplay = document.createElement('div');
-                    nameDisplay.style.cssText = `
-                        font-family: 'Instrument Serif', Georgia, serif; 
-                        font-style: italic; font-weight: 400; 
-                        font-size: clamp(5.5rem, 20vw, 15rem); 
-                        line-height: 1; 
-                        color: transparent; 
-                        background: linear-gradient(135deg, #0B1020 0%, #3b82f6 40%, #1e40af 60%, #172554 100%);
-                        background-size: 200% auto;
-                        -webkit-background-clip: text; 
-                        background-clip: text; 
-                        padding-right: 0.05em; padding-bottom: 0.1em;
-                        animation: 
-                            mzCinematicFocusFast 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both,
-                            mzGradientShimmerFast 5s linear infinite;
-                        max-width: 95vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-                    `;
-                    nameDisplay.innerText = firstName + ".";
-
-                    // The Slogan - Color perfectly matched to "Hello,"
-                    const subtext = document.createElement('div');
-                    subtext.style.cssText = `
-                        font-family: var(--font-sans, sans-serif); 
-                        font-size: clamp(0.75rem, 1.5vw, 1rem); 
-                        font-weight: 600; color: #0F172A; 
-                        letter-spacing: 0.15em; text-transform: uppercase;
-                        margin-top: 5px;
-                        opacity: 0; animation: mzTextFadeUpFast 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
-                    `;
-                    subtext.innerHTML = `Let's build an experience <span style="font-weight: 800;">they won't forget.</span>`;
-
-                    textWrapper.appendChild(eyebrow);
-                    textWrapper.appendChild(nameDisplay);
-                    textWrapper.appendChild(subtext);
-
-                    overlay.appendChild(orb);
-                    overlay.appendChild(textWrapper);
-                    document.body.appendChild(overlay);
-
-                    // Fire the Reveal
-                    requestAnimationFrame(() => {
-                        overlay.style.opacity = '1';
-                    });
-
-                    // Snappy dissolve
-                    setTimeout(() => {
-                        overlay.style.opacity = '0';
-                        textWrapper.style.transform = 'scale(1.02)';
-                        textWrapper.style.transition = 'all 0.8s ease-out';
-                        setTimeout(() => overlay.remove(), 800);
-                    }, 2400);
-                }
-            } catch (err) {
-                console.error("Auth UI Sync Error:", err);
             }
+
+            // Auto-dissolve: 2.3s for logged-in users; 3.0s for guests to allow viewing / clicking
+            const duration = isLoggedIn ? 2300 : 3000;
+            setTimeout(dismissOverlay, duration);
         })();
 
         // ======================================================================
