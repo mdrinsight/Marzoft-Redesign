@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="sfx.js?v=20261203-5" defer></script>
 
     <style>
         :root {
@@ -428,6 +429,7 @@
 
                     submitBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
                     submitBtn.style.background = '#10B981';
+                    window.marzoftSfx?.play('success');
                     setTimeout(() => { window.location.href = 'admindashboard.html'; }, 400);
 
                 } catch (error) {

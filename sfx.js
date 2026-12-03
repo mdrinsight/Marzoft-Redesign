@@ -1,51 +1,112 @@
 /**
  * MARZOFT Signature Spatial Crystal Acoustic Engine
- * 100% original real-time Web Audio synthesis (zero external audio samples, zero copyright restrictions).
- * Features:
- * - Physical quartz-glass modal resonators (clean 560Hz–2.6kHz window: zero woody door knocks, zero harsh glare)
- * - Cursor-aware stereo panning (sounds subtly emanate from where you click or tap on screen)
- * - Dual-delay stereo shimmer room for studio depth on headphones and laptop speakers
- * - Pentatonic harmonic progression across multi-option selectors (e.g. Budget Range tray)
- * - Organic per-character keystrokes & crackle-free digital-crown scroll ticks
+ * 100% original real-time Web Audio synthesis across every element, card, form, dashboard, modal, and scroll pane.
+ * Unified "Liquid Pearl" acoustic palette (420Hz–1.78kHz): soft, cohesive, warm frosted-glass feel
+ * with zero harsh highs, zero metallic clangs, and zero wooden knocks.
  */
 (() => {
     const STORAGE_KEY = 'marzoft-sfx';
-    const INTERACTIVE_SELECTOR = [
+    const SCROLL_STORAGE_KEY = 'marzoft-sfx-scroll';
+
+    const INTERACTIVE_EXPLICIT_SELECTOR = [
         'button',
         'a[href]',
         '[role="button"]',
         '[role="radio"]',
         '[role="tab"]',
+        '[role="menuitem"]',
+        '[role="option"]',
+        '[role="switch"]',
+        '[onclick]',
+        '[tabindex]:not([tabindex="-1"])',
+        'label',
+        'summary',
         'input',
         'textarea',
         'select',
-        'summary',
         '.faq-item',
+        '.faq-header',
         '.faq-question',
         '.project-choice',
         '.project-goal',
         '.budget-segment',
+        '.project-intro-trigger',
+        '.mobile-pressable',
         '.nav-item',
-        '.tab-btn'
+        '.tab-btn',
+        '.filter-btn',
+        '.nav-profile',
+        '.notification-bell',
+        '.whatsapp-floating-cta',
+        '[data-project-open]',
+        '[data-auth-portal-open]',
+        '[data-auth-portal-close]',
+        '[data-review-open]',
+        '[data-nav-project]',
+        '[data-hidden-admin-trigger]',
+        '[data-marzoft-dashboard-action]',
+        '[data-dashboard-menu-action]',
+        '[data-stage]'
+    ].join(', ');
+
+    const INTERACTIVE_CARD_SELECTOR = [
+        '.process-step-item',
+        '.process-visual-box',
+        '.hero-exact-card-point',
+        '.hero-exact-panel',
+        '.approach-statement',
+        '.approach-principles > div',
+        '.decision-window',
+        '.review-card',
+        '.aw-card',
+        '.aw-cta',
+        '.aw-showcase',
+        '.bento-card',
+        '.service-card',
+        '.inner-card',
+        '.stat-card',
+        '.metric-card',
+        '.project-card',
+        '.action-card',
+        '.broadcast-item',
+        '.notification-item',
+        '.search-input-box',
+        '.search-result',
+        '.eyebrow-pill',
+        '.step-pill',
+        '.final-card-eyebrow',
+        '.project-panel-kicker',
+        '[class*="card"]'
     ].join(', ');
 
     const TEXT_ENTRY_SELECTOR = 'input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), textarea';
 
-    // Serene pentatonic crystal frequencies for sequential options (e.g. Budget Range tiers)
-    const PENTATONIC_SCALE = [783.99, 880.0, 987.77, 1174.66, 1318.51]; // G5, A5, B5, D6, E6
+    // Subtle pitch steps inside the exact warm register of the typing sound (no musical xylophone jumps)
+    const SELECTION_STEPS = [640, 665, 690, 715, 740];
 
     let audioCtx = null;
     let dryBus = null;
     let lastTriggerAt = 0;
     let lastKeyAt = 0;
     let lastKeydownAt = 0;
-    let lastScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
-    let scrollDistanceAcc = 0;
     let lastScrollTickAt = 0;
     let scrollDetentParity = 0;
+    let scrollDistanceAcc = 0;
+    const scrollPositions = new WeakMap();
 
-    // Raised-cosine percussive curves (zero zero-crossing clicks, organic physical decay)
-    const buildCurve = (damping = 5.5, attackRatio = 0.2) => {
+    const readScrollRootPos = () => {
+        const root = document.scrollingElement || document.documentElement || document.body;
+        return {
+            top: window.scrollY ?? root?.scrollTop ?? 0,
+            left: window.scrollX ?? root?.scrollLeft ?? 0
+        };
+    };
+
+    if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+        scrollPositions.set(document, readScrollRootPos());
+    }
+
+    const buildCurve = (damping = 4.0, attackRatio = 0.22) => {
         const size = 64;
         const curve = new Float32Array(size);
         for (let i = 0; i < size; i++) {
@@ -55,7 +116,7 @@
                 curve[i] = 0.5 * (1 - Math.cos(Math.PI * u));
             } else {
                 const u = (t - attackRatio) / (1 - attackRatio);
-                curve[i] = Math.exp(-damping * u) * (1 - u * 0.08);
+                curve[i] = Math.exp(-damping * u) * (1 - u * 0.06);
             }
         }
         curve[0] = 0;
@@ -63,8 +124,8 @@
         return curve;
     };
 
-    const CURVE_CRYSTAL = buildCurve(6.0, 0.2);   // 8–14ms tactile quartz-glass impulse
-    const CURVE_PEARL = buildCurve(3.8, 0.14);    // 35–240ms luminous harmonic bloom
+    const CURVE_SOFT = buildCurve(4.2, 0.22);    // Pillowy-soft rounded taps & typing (18–34ms)
+    const CURVE_PEARL = buildCurve(3.2, 0.16);   // Serene luminous blooms (45–240ms)
 
     const isEnabled = () => {
         try {
@@ -83,49 +144,69 @@
         return isEnabled();
     };
 
+    const isScrollEnabled = () => {
+        try {
+            return localStorage.getItem(SCROLL_STORAGE_KEY) !== 'off';
+        } catch {
+            return true;
+        }
+    };
+
+    const setScrollEnabled = (enabled) => {
+        try {
+            localStorage.setItem(SCROLL_STORAGE_KEY, enabled ? 'on' : 'off');
+        } catch {
+            // Preference stays active in memory if storage is blocked.
+        }
+        return isScrollEnabled();
+    };
+
     const ensureContext = () => {
         if (typeof window === 'undefined') return null;
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return null;
 
         if (!audioCtx) {
-            audioCtx = new Ctx();
+            try {
+                audioCtx = new Ctx();
+            } catch {
+                return null;
+            }
 
-            // 1. Clean low-cut: strips all hollow/boxy wooden door frequencies (< 560Hz)
+            // Gentle sub-rumble clean (< 280Hz) so 540–830Hz tactile tones keep full even warmth
             const woodCut = audioCtx.createBiquadFilter();
             woodCut.type = 'highpass';
-            woodCut.frequency.setValueAtTime(560, audioCtx.currentTime);
-            woodCut.Q.setValueAtTime(0.65, audioCtx.currentTime);
+            woodCut.frequency.setValueAtTime(280, audioCtx.currentTime);
+            woodCut.Q.setValueAtTime(0.5, audioCtx.currentTime);
 
-            // 2. Silky velvet ceiling: removes all shrill/sharp digital edges (> 2.55kHz)
+            // Warm velvet ceiling (1200Hz) keeps every sound in the same silky matte-glass family as typing
             const velvetCeiling = audioCtx.createBiquadFilter();
             velvetCeiling.type = 'lowpass';
-            velvetCeiling.frequency.setValueAtTime(2550, audioCtx.currentTime);
-            velvetCeiling.Q.setValueAtTime(0.55, audioCtx.currentTime);
+            velvetCeiling.frequency.setValueAtTime(1200, audioCtx.currentTime);
+            velvetCeiling.Q.setValueAtTime(0.5, audioCtx.currentTime);
 
-            // 3. Stereo micro-shimmer room (asymmetric L 21ms / R 34ms reflections)
             const delayL = audioCtx.createDelay(0.1);
-            delayL.delayTime.setValueAtTime(0.021, audioCtx.currentTime);
+            delayL.delayTime.setValueAtTime(0.016, audioCtx.currentTime);
             const delayR = audioCtx.createDelay(0.1);
-            delayR.delayTime.setValueAtTime(0.034, audioCtx.currentTime);
+            delayR.delayTime.setValueAtTime(0.025, audioCtx.currentTime);
 
             const merger = audioCtx.createChannelMerger(2);
             const roomTone = audioCtx.createBiquadFilter();
             roomTone.type = 'lowpass';
-            roomTone.frequency.setValueAtTime(2100, audioCtx.currentTime);
+            roomTone.frequency.setValueAtTime(1050, audioCtx.currentTime);
 
             const roomGain = audioCtx.createGain();
-            roomGain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+            roomGain.gain.setValueAtTime(0.1, audioCtx.currentTime);
 
             const limiter = audioCtx.createDynamicsCompressor();
             limiter.threshold.setValueAtTime(-11, audioCtx.currentTime);
             limiter.knee.setValueAtTime(18, audioCtx.currentTime);
-            limiter.ratio.setValueAtTime(2.5, audioCtx.currentTime);
+            limiter.ratio.setValueAtTime(2.4, audioCtx.currentTime);
             limiter.attack.setValueAtTime(0.004, audioCtx.currentTime);
             limiter.release.setValueAtTime(0.1, audioCtx.currentTime);
 
             dryBus = audioCtx.createGain();
-            dryBus.gain.setValueAtTime(0.95, audioCtx.currentTime);
+            dryBus.gain.setValueAtTime(0.98, audioCtx.currentTime);
 
             dryBus.connect(woodCut);
             dryBus.connect(delayL);
@@ -144,6 +225,15 @@
         return audioCtx;
     };
 
+    const tryResume = () => {
+        const ctx = ensureContext();
+        if (!ctx) return null;
+        if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+        }
+        return ctx;
+    };
+
     const routePan = (ctx, pan = 0) => {
         if (typeof ctx.createStereoPanner === 'function' && Math.abs(pan) > 0.01) {
             const panner = ctx.createStereoPanner();
@@ -154,10 +244,7 @@
         return dryBus;
     };
 
-    /**
-     * Plays a single physical quartz partial with optional smooth pitch glide and stereo pan.
-     */
-    const quartzPartial = (ctx, start, dest, { freq, freqEnd = null, duration, gain, curve = CURVE_CRYSTAL }) => {
+    const pearlNote = (ctx, start, dest, { freq, freqEnd = null, duration, gain, curve = CURVE_SOFT }) => {
         const osc = ctx.createOscillator();
         const env = ctx.createGain();
         const scale = ctx.createGain();
@@ -165,7 +252,7 @@
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, start);
         if (freqEnd && freqEnd !== freq) {
-            osc.frequency.exponentialRampToValueAtTime(Math.max(400, freqEnd), start + duration * 0.75);
+            osc.frequency.exponentialRampToValueAtTime(Math.max(400, freqEnd), start + duration * 0.78);
         }
 
         scale.gain.setValueAtTime(gain, start);
@@ -177,32 +264,7 @@
         scale.connect(dest);
 
         osc.start(start);
-        osc.stop(start + duration + 0.012);
-    };
-
-    /**
-     * Synthesizes a multi-partial crystal strike:
-     * fundamental + subtle 1.5x fifth + ultra-brief 2.756x real-quartz modal shimmer.
-     */
-    const crystalStrike = (ctx, start, pan, { freq, duration, gain, shimmer = 0.045, fifth = 0.05 }) => {
-        const dest = routePan(ctx, pan);
-        quartzPartial(ctx, start, dest, { freq, duration, gain, curve: duration > 0.025 ? CURVE_PEARL : CURVE_CRYSTAL });
-        if (fifth > 0) {
-            quartzPartial(ctx, start, dest, {
-                freq: freq * 1.498,
-                duration: Math.max(0.008, duration * 0.68),
-                gain: gain * fifth * 2.4,
-                curve: CURVE_CRYSTAL
-            });
-        }
-        if (shimmer > 0) {
-            quartzPartial(ctx, start, dest, {
-                freq: Math.min(2500, freq * 2.15),
-                duration: Math.max(0.006, duration * 0.45),
-                gain: gain * shimmer * 3.0,
-                curve: CURVE_CRYSTAL
-            });
-        }
+        osc.stop(start + duration + 0.014);
     };
 
     const triggerVibration = (pattern) => {
@@ -215,14 +277,18 @@
         }
     };
 
-    const jitter = (base, pct = 0.038) => base * (1 + (Math.random() * 2 - 1) * pct);
+    const jitter = (base, pct = 0.03) => base * (1 + (Math.random() * 2 - 1) * pct);
 
-    const computeElementPan = (el) => {
+    const computeCoordsPan = (el, clientX = null) => {
         try {
-            if (!el || typeof window === 'undefined' || !window.innerWidth) return 0;
-            const rect = el.getBoundingClientRect();
-            const centerX = rect.left + rect.width * 0.5;
-            const norm = (centerX / window.innerWidth) * 2 - 1; // -1 (left) to +1 (right)
+            if (typeof window === 'undefined' || !window.innerWidth) return 0;
+            let x = clientX;
+            if (typeof x !== 'number' && el) {
+                const rect = el.getBoundingClientRect();
+                x = rect.left + rect.width * 0.5;
+            }
+            if (typeof x !== 'number') return 0;
+            const norm = (x / window.innerWidth) * 2 - 1;
             return Math.max(-0.36, Math.min(0.36, norm * 0.36));
         } catch {
             return 0;
@@ -233,7 +299,7 @@
         try {
             if (!el || !el.parentElement) return 0;
             const siblings = Array.from(el.parentElement.children).filter(
-                (child) => child.matches('button, [role="radio"], [role="tab"]')
+                (child) => child.matches('button, [role="radio"], [role="tab"], .process-step-item, .hero-exact-card-point, .review-card, .project-card, .approach-principles > div')
             );
             const idx = siblings.indexOf(el);
             return idx >= 0 ? idx : 0;
@@ -243,118 +309,130 @@
     };
 
     const PROFILES = {
-        // 1. Spatial Polished Quartz Micro-Tap (buttons, links, nav items)
-        tap(ctx, now, meta) {
-            crystalStrike(ctx, now, meta.pan, { freq: 1046.5, duration: 0.012, gain: 0.19, fifth: 0.06, shimmer: 0.05 });
-            triggerVibration(4);
-        },
-
-        // 2. Pentatonic Liquid-Crystal Selection (budget tray, chips, cards, tabs)
-        select(ctx, now, meta) {
-            const base = PENTATONIC_SCALE[meta.index % PENTATONIC_SCALE.length];
+        // 1. Quiet Surface Touch (static text, background, non-control tap — same soft family, ultra-gentle)
+        touch(ctx, now, meta) {
             const dest = routePan(ctx, meta.pan);
-            quartzPartial(ctx, now, dest, { freq: base * 0.75, duration: 0.012, gain: 0.14, curve: CURVE_CRYSTAL });
-            quartzPartial(ctx, now + 0.011, dest, { freq: base, duration: 0.042, gain: 0.18, curve: CURVE_PEARL });
-            quartzPartial(ctx, now + 0.011, dest, { freq: base * 1.5, duration: 0.026, gain: 0.055, curve: CURVE_CRYSTAL });
-            triggerVibration(6);
-        },
-
-        // 3. MARZOFT Lydian Crystal Pearl Chime (CTAs, Save my brief, Continue, Submit)
-        confirm(ctx, now, meta) {
-            const destL = routePan(ctx, Math.max(-0.36, meta.pan - 0.12));
-            const destR = routePan(ctx, Math.min(0.36, meta.pan + 0.14));
-            quartzPartial(ctx, now, destL, { freq: 987.77, duration: 0.014, gain: 0.13, curve: CURVE_CRYSTAL });
-            quartzPartial(ctx, now + 0.018, destL, { freq: 783.99, duration: 0.105, gain: 0.15, curve: CURVE_PEARL });
-            quartzPartial(ctx, now + 0.048, destR, { freq: 1174.66, duration: 0.18, gain: 0.17, curve: CURVE_PEARL });
-            quartzPartial(ctx, now + 0.048, destR, { freq: 1479.98, duration: 0.14, gain: 0.06, curve: CURVE_PEARL });
-            triggerVibration(9);
-        },
-
-        // 4. Stereo Air Mode Glide (System / Light / Dark switcher)
-        switch(ctx, now, meta) {
-            const isDark = document.documentElement.classList.contains('dark');
-            const dest = routePan(ctx, meta.pan);
-            quartzPartial(ctx, now, dest, {
-                freq: isDark ? 1244.5 : 880.0,
-                freqEnd: isDark ? 880.0 : 1244.5,
-                duration: 0.052,
-                gain: 0.16,
-                curve: CURVE_PEARL
-            });
-            quartzPartial(ctx, now + 0.012, dest, {
-                freq: isDark ? 1567.98 : 1318.51,
-                duration: 0.036,
-                gain: 0.05,
-                curve: CURVE_PEARL
-            });
-            triggerVibration(6);
-        },
-
-        // 5. Soft Satin Glass Release (Back / Close / Cancel)
-        back(ctx, now, meta) {
-            const dest = routePan(ctx, meta.pan);
-            quartzPartial(ctx, now, dest, { freq: 1046.5, freqEnd: 830.6, duration: 0.019, gain: 0.13, curve: CURVE_CRYSTAL });
-            triggerVibration(4);
-        },
-
-        // 6. Gentle Airy Bloom (FAQ Accordion / Navigation Drawer)
-        expand(ctx, now, meta) {
-            const dest = routePan(ctx, meta.pan);
-            quartzPartial(ctx, now, dest, { freq: 880.0, freqEnd: 1108.73, duration: 0.034, gain: 0.14, curve: CURVE_PEARL });
-            triggerVibration(5);
-        },
-
-        // 7. Feather Quartz Focus (Input & Textarea focus)
-        focus(ctx, now, meta) {
-            crystalStrike(ctx, now, meta.pan, { freq: 1174.66, duration: 0.009, gain: 0.105, fifth: 0.04, shimmer: 0.04 });
-        },
-
-        // 8. Spatial Frosted-Glass Keystroke (subtle L/R cursor feel)
-        key(ctx, now, meta) {
-            const pitch = jitter(1100, 0.04);
-            crystalStrike(ctx, now, meta.pan, { freq: pitch, duration: 0.009, gain: 0.12, fifth: 0.04, shimmer: 0.035 });
-            triggerVibration(2);
-        },
-
-        // 9. Rounder Satin Glass Spacebar
-        keySpace(ctx, now) {
-            const pitch = jitter(785, 0.03);
-            crystalStrike(ctx, now, 0, { freq: pitch, duration: 0.012, gain: 0.145, fifth: 0.05, shimmer: 0.03 });
+            pearlNote(ctx, now, dest, { freq: jitter(560, 0.02), duration: 0.015, gain: 0.095, curve: CURVE_SOFT });
             triggerVibration(3);
         },
 
-        // 10. Delicate Backspace / Delete Glass Step
-        keyDelete(ctx, now) {
-            const pitch = jitter(690, 0.03);
-            crystalStrike(ctx, now, 0.14, { freq: pitch, duration: 0.01, gain: 0.125, fifth: 0.03, shimmer: 0.02 });
-            triggerVibration(2);
-        },
-
-        // 11. Subtle Return / Enter Glass Confirm
-        keyReturn(ctx, now) {
-            const dest = routePan(ctx, 0.16);
-            quartzPartial(ctx, now, dest, { freq: 880.0, duration: 0.012, gain: 0.13, curve: CURVE_CRYSTAL });
-            quartzPartial(ctx, now + 0.014, dest, { freq: 1174.66, duration: 0.028, gain: 0.11, curve: CURVE_PEARL });
+        // 2. Soft Matte-Glass Click (buttons, links, nav — exact same clean tactile vibe as typing)
+        tap(ctx, now, meta) {
+            const dest = routePan(ctx, meta.pan);
+            pearlNote(ctx, now, dest, { freq: jitter(760, 0.02), duration: 0.018, gain: 0.145, curve: CURVE_SOFT });
             triggerVibration(4);
         },
 
-        // 12. Silky Stereo Digital-Crown Scroll Tick (L/R alternating micro-sparkle)
-        scroll(ctx, now) {
-            scrollDetentParity = 1 - scrollDetentParity;
-            const freq = scrollDetentParity ? 1318.51 : 1244.51;
-            const pan = scrollDetentParity ? 0.08 : -0.08;
-            crystalStrike(ctx, now, pan, { freq, duration: 0.008, gain: 0.072, fifth: 0.03, shimmer: 0.025 });
+        // 3. Smooth Cushioned Card Touch (DISCOVER..LAUNCH, hero/review/dashboard cards — zero ding-dong)
+        card(ctx, now, meta) {
+            const base = SELECTION_STEPS[meta.index % SELECTION_STEPS.length] - 40;
+            const dest = routePan(ctx, meta.pan);
+            pearlNote(ctx, now, dest, { freq: jitter(base, 0.02), duration: 0.02, gain: 0.14, curve: CURVE_SOFT });
+            triggerVibration(5);
         },
 
-        // 13. Signature MARZOFT Gmaj9#11 Stereo Completion Bloom
+        // 4. Right-Click / Context Soft Dual-Tick
+        context(ctx, now, meta) {
+            const dest = routePan(ctx, meta.pan);
+            pearlNote(ctx, now, dest, { freq: 720, duration: 0.015, gain: 0.12, curve: CURVE_SOFT });
+            pearlNote(ctx, now + 0.022, dest, { freq: 580, duration: 0.018, gain: 0.11, curve: CURVE_SOFT });
+            triggerVibration(5);
+        },
+
+        // 5. Tactile Option Notch (budget tray pills, project choices, goals, tabs — clean single notch)
+        select(ctx, now, meta) {
+            const freq = SELECTION_STEPS[meta.index % SELECTION_STEPS.length];
+            const dest = routePan(ctx, meta.pan);
+            pearlNote(ctx, now, dest, { freq, duration: 0.019, gain: 0.145, curve: CURVE_SOFT });
+            triggerVibration(6);
+        },
+
+        // 6. Clean Dual-Tactile Confirm (Continue, Save my brief, Start a Project — crisp 42ms taptic double-tap, zero ding-dong)
+        confirm(ctx, now, meta) {
+            const dest = routePan(ctx, meta.pan);
+            pearlNote(ctx, now, dest, { freq: 540, duration: 0.016, gain: 0.135, curve: CURVE_SOFT });
+            pearlNote(ctx, now + 0.022, dest, { freq: 720, duration: 0.022, gain: 0.15, curve: CURVE_SOFT });
+            triggerVibration(8);
+        },
+
+        // 7. Smooth Air Mode Switch (System / Light / Dark switcher)
+        switch(ctx, now, meta) {
+            const isDark = document.documentElement.classList.contains('dark');
+            const dest = routePan(ctx, meta.pan);
+            pearlNote(ctx, now, dest, {
+                freq: isDark ? 760 : 620,
+                freqEnd: isDark ? 620 : 760,
+                duration: 0.024,
+                gain: 0.14,
+                curve: CURVE_SOFT
+            });
+            triggerVibration(6);
+        },
+
+        // 8. Soft Muted Release (Back / Close / Cancel)
+        back(ctx, now, meta) {
+            const dest = routePan(ctx, meta.pan);
+            pearlNote(ctx, now, dest, { freq: 540, duration: 0.018, gain: 0.12, curve: CURVE_SOFT });
+            triggerVibration(4);
+        },
+
+        // 9. Gentle Soft Expand (FAQ Accordion / Navigation Drawer / Notifications)
+        expand(ctx, now, meta) {
+            const dest = routePan(ctx, meta.pan);
+            pearlNote(ctx, now, dest, { freq: 660, duration: 0.02, gain: 0.135, curve: CURVE_SOFT });
+            triggerVibration(5);
+        },
+
+        // 10. Feather-Soft Form Entry Cushion (seamless with typing)
+        focus(ctx, now, meta) {
+            const dest = routePan(ctx, meta.pan);
+            pearlNote(ctx, now, dest, { freq: 630, duration: 0.015, gain: 0.105, curve: CURVE_SOFT });
+        },
+
+        // 11. Silky Frosted-Glass Keystroke (signature soft typing feel)
+        key(ctx, now, meta) {
+            const dest = routePan(ctx, meta.pan);
+            pearlNote(ctx, now, dest, { freq: jitter(830.61, 0.035), duration: 0.018, gain: 0.145, curve: CURVE_SOFT });
+            triggerVibration(2);
+        },
+
+        // 12. Soft Cushioned Spacebar
+        keySpace(ctx, now) {
+            pearlNote(ctx, now, dryBus, { freq: jitter(659.25, 0.025), duration: 0.022, gain: 0.17, curve: CURVE_SOFT });
+            triggerVibration(3);
+        },
+
+        // 13. Soft Muted Backspace / Delete
+        keyDelete(ctx, now) {
+            const dest = routePan(ctx, 0.12);
+            pearlNote(ctx, now, dest, { freq: jitter(622.25, 0.025), duration: 0.019, gain: 0.15, curve: CURVE_SOFT });
+            triggerVibration(2);
+        },
+
+        // 14. Soft Return / Enter Settle
+        keyReturn(ctx, now) {
+            const dest = routePan(ctx, 0.14);
+            pearlNote(ctx, now, dest, { freq: 680, duration: 0.016, gain: 0.13, curve: CURVE_SOFT });
+            pearlNote(ctx, now + 0.02, dest, { freq: 780, duration: 0.02, gain: 0.125, curve: CURVE_SOFT });
+            triggerVibration(4);
+        },
+
+        // 15. Whisper Digital-Crown Scroll Droplet
+        scroll(ctx, now) {
+            scrollDetentParity = 1 - scrollDetentParity;
+            const freq = scrollDetentParity ? 680 : 650;
+            const pan = scrollDetentParity ? 0.08 : -0.08;
+            const dest = routePan(ctx, pan);
+            pearlNote(ctx, now, dest, { freq, duration: 0.014, gain: 0.075, curve: CURVE_SOFT });
+        },
+
+        // 16. Serene Final Completion Bloom (reserved solely for submission / auth success)
         success(ctx, now) {
-            const destL = routePan(ctx, -0.18);
-            const destR = routePan(ctx, 0.18);
-            quartzPartial(ctx, now, destL, { freq: 783.99, duration: 0.13, gain: 0.14, curve: CURVE_PEARL });
-            quartzPartial(ctx, now + 0.048, destR, { freq: 987.77, duration: 0.16, gain: 0.145, curve: CURVE_PEARL });
-            quartzPartial(ctx, now + 0.095, destL, { freq: 1174.66, duration: 0.24, gain: 0.16, curve: CURVE_PEARL });
-            quartzPartial(ctx, now + 0.115, destR, { freq: 1479.98, duration: 0.22, gain: 0.075, curve: CURVE_PEARL });
-            triggerVibration([7, 28, 10]);
+            const destL = routePan(ctx, -0.14);
+            const destR = routePan(ctx, 0.14);
+            pearlNote(ctx, now, destL, { freq: 659.25, duration: 0.08, gain: 0.13, curve: CURVE_PEARL });
+            pearlNote(ctx, now + 0.045, destR, { freq: 880.0, duration: 0.13, gain: 0.14, curve: CURVE_PEARL });
+            triggerVibration([6, 26, 9]);
         }
     };
 
@@ -365,16 +443,18 @@
 
     const play = (kind = 'tap', meta = {}) => {
         if (!isEnabled()) return;
+        if (kind === 'scroll' && !isScrollEnabled()) return;
+
         const nowMs = performance.now();
 
         if (kind === 'scroll') {
-            if (nowMs - lastScrollTickAt < 115) return;
+            if (nowMs - lastScrollTickAt < 105) return;
             lastScrollTickAt = nowMs;
         } else if (kind === 'key' || kind === 'keySpace' || kind === 'keyDelete' || kind === 'keyReturn') {
             if (nowMs - lastKeyAt < 18) return;
             lastKeyAt = nowMs;
         } else {
-            if (nowMs - lastTriggerAt < 32) return;
+            if (nowMs - lastTriggerAt < 30) return;
             lastTriggerAt = nowMs;
         }
 
@@ -387,9 +467,12 @@
         };
 
         if (ctx.state === 'suspended') {
-            if (kind === 'scroll') return;
             ctx.resume()
-                .then(() => scheduleProfile(ctx, kind, safeMeta))
+                .then(() => {
+                    if (ctx.state === 'running') {
+                        scheduleProfile(ctx, kind, safeMeta);
+                    }
+                })
                 .catch(() => {});
             return;
         }
@@ -410,25 +493,25 @@
         }
 
         if (
-            el.matches('.project-back, .project-auth-back, [data-project-back], .modal-close, .close-btn, [aria-label*="Close" i]')
+            el.matches('.project-back, .project-auth-back, [data-project-back], .modal-close, .close-btn, [data-auth-portal-close], [aria-label*="Close" i]')
         ) {
             return 'back';
         }
 
         if (
-            el.matches('.faq-item, .faq-question, .past-menu-toggle, .marzoft-mobile-menu-control, summary')
+            el.matches('.faq-item, .faq-header, .faq-question, .past-menu-toggle, .marzoft-mobile-menu-control, .notification-bell, summary')
         ) {
             return 'expand';
         }
 
         if (
-            el.matches('.budget-segment, .project-choice, .project-goal, [role="radio"], [role="tab"], .tab-btn, .filter-btn')
+            el.matches('.budget-segment, .project-choice, .project-goal, [role="radio"], [role="tab"], .tab-btn, .filter-btn, [data-stage]')
         ) {
             return 'select';
         }
 
         if (
-            el.matches('.project-next, .project-intro-cta, .past-nav-project, .google-auth-button, [type="submit"], .btn-primary, .cta-btn')
+            el.matches('.project-next, .project-intro-cta, .past-nav-project, .google-auth-button, [type="submit"], .btn-primary, .cta-btn, [data-project-open], .aw-cta')
         ) {
             return 'confirm';
         }
@@ -437,34 +520,107 @@
             return el.type === 'checkbox' || el.type === 'radio' ? 'select' : 'focus';
         }
 
+        if (el.matches(INTERACTIVE_CARD_SELECTOR)) {
+            return 'card';
+        }
+
+        if (el.matches('h1, h2, h3, h4, p, span, strong, em, small, img, svg, i, b')) {
+            return 'touch';
+        }
+
         return 'tap';
     };
 
-    const warmUp = () => {
-        const ctx = ensureContext();
-        if (ctx && ctx.state === 'suspended') {
-            ctx.resume().catch(() => {});
+    const resolveInteractiveTarget = (startNode) => {
+        let node = startNode && startNode.nodeType === 1 ? startNode : startNode?.parentElement;
+        let pointerFallback = null;
+        let cardFallback = null;
+
+        while (node && node !== document.body && node !== document.documentElement) {
+            if (node.disabled || node.getAttribute?.('aria-disabled') === 'true') {
+                return null;
+            }
+            if (node.matches?.(INTERACTIVE_EXPLICIT_SELECTOR)) {
+                if (node.matches?.(INTERACTIVE_CARD_SELECTOR) && !cardFallback) {
+                    cardFallback = node;
+                } else {
+                    return { el: node, kind: classifyTarget(node) };
+                }
+            }
+            if (!cardFallback && node.matches?.(INTERACTIVE_CARD_SELECTOR)) {
+                cardFallback = node;
+            }
+            if (!pointerFallback) {
+                try {
+                    if (window.getComputedStyle(node).cursor === 'pointer') {
+                        pointerFallback = node;
+                    }
+                } catch {
+                    // Ignore computed style failure on detached nodes.
+                }
+            }
+            node = node.parentElement;
+        }
+
+        if (cardFallback) {
+            return { el: cardFallback, kind: 'card' };
+        }
+        return pointerFallback ? { el: pointerFallback, kind: classifyTarget(pointerFallback) } : null;
+    };
+
+    ensureContext();
+    const unlockEvents = ['pointerdown', 'pointerup', 'mousedown', 'touchstart', 'touchend', 'touchmove', 'click', 'contextmenu', 'keydown', 'wheel'];
+    const handleUnlockGesture = () => {
+        const ctx = tryResume();
+        if (ctx && ctx.state === 'running') {
+            unlockEvents.forEach((evt) => window.removeEventListener(evt, handleUnlockGesture, true));
         }
     };
-    window.addEventListener('touchstart', warmUp, { once: true, passive: true });
-    window.addEventListener('pointerdown', warmUp, { once: true, passive: true });
-    window.addEventListener('keydown', warmUp, { once: true, passive: true });
+    unlockEvents.forEach((evt) => window.addEventListener(evt, handleUnlockGesture, { passive: true, capture: true }));
 
     let lastPointerTime = 0;
 
-    document.addEventListener('pointerdown', (event) => {
-        if (event.button !== undefined && event.button !== 0) return;
-        const target = event.target?.closest?.(INTERACTIVE_SELECTOR);
-        const kind = classifyTarget(target);
-        if (!kind) return;
-        lastPointerTime = performance.now();
-        play(kind, {
-            pan: computeElementPan(target),
-            index: kind === 'select' ? computeOptionIndex(target) : 0
-        });
-    }, { passive: true, capture: true });
+    const getEventClientX = (event) => {
+        if (typeof event.clientX === 'number') return event.clientX;
+        const touch = event.touches?.[0] || event.changedTouches?.[0];
+        return typeof touch?.clientX === 'number' ? touch.clientX : null;
+    };
+
+    const handlePointerOrClick = (event, source = 'pointer') => {
+        const nowMs = performance.now();
+        if (source === 'pointer' && nowMs - lastPointerTime < 85) return;
+        if ((source === 'click' || source === 'context') && nowMs - lastPointerTime < 350) return;
+
+        tryResume();
+        lastPointerTime = nowMs;
+        const clientX = getEventClientX(event);
+
+        if (source === 'context' || event.button === 2) {
+            play('context', { pan: computeCoordsPan(null, clientX) });
+            return;
+        }
+
+        const resolved = resolveInteractiveTarget(event.target);
+        if (resolved && resolved.kind) {
+            play(resolved.kind, {
+                pan: computeCoordsPan(resolved.el, clientX),
+                index: (resolved.kind === 'select' || resolved.kind === 'card') ? computeOptionIndex(resolved.el) : 0
+            });
+            return;
+        }
+
+        const fallbackEl = event.target?.nodeType === 1 ? event.target : event.target?.parentElement;
+        const fallbackKind = fallbackEl ? classifyTarget(fallbackEl) : 'touch';
+        play(fallbackKind || 'touch', { pan: computeCoordsPan(fallbackEl, clientX) });
+    };
+
+    document.addEventListener('touchstart', (event) => handlePointerOrClick(event, 'pointer'), { passive: true, capture: true });
+    document.addEventListener('pointerdown', (event) => handlePointerOrClick(event, 'pointer'), { passive: true, capture: true });
+    document.addEventListener('contextmenu', (event) => handlePointerOrClick(event, 'context'), { passive: true, capture: true });
+    document.addEventListener('click', (event) => handlePointerOrClick(event, 'click'), { passive: true, capture: true });
 
     document.addEventListener('keydown', (event) => {
+        tryResume();
         if (event.ctrlKey || event.metaKey || event.altKey) return;
         const target = event.target;
 
@@ -494,12 +650,11 @@
 
         if (event.key !== 'Enter' && event.key !== ' ') return;
         if (performance.now() - lastPointerTime < 120) return;
-        const interactive = target?.closest?.(INTERACTIVE_SELECTOR);
-        const kind = classifyTarget(interactive);
-        if (kind) {
-            play(kind, {
-                pan: computeElementPan(interactive),
-                index: kind === 'select' ? computeOptionIndex(interactive) : 0
+        const resolved = resolveInteractiveTarget(target);
+        if (resolved && resolved.kind) {
+            play(resolved.kind, {
+                pan: computeCoordsPan(resolved.el),
+                index: (resolved.kind === 'select' || resolved.kind === 'card') ? computeOptionIndex(resolved.el) : 0
             });
         }
     }, { passive: true, capture: true });
@@ -521,26 +676,36 @@
         }
     }, { passive: true, capture: true });
 
-    window.addEventListener('scroll', () => {
-        const currentY = window.scrollY;
-        const delta = Math.abs(currentY - lastScrollY);
-        lastScrollY = currentY;
+    document.addEventListener('scroll', (event) => {
+        if (document.hidden || !isEnabled() || !isScrollEnabled()) return;
 
-        if (document.hidden || !isEnabled() || !audioCtx || audioCtx.state !== 'running') {
-            scrollDistanceAcc = 0;
-            return;
-        }
+        const rawTarget = event.target;
+        const isRootTarget = !rawTarget || rawTarget === document || rawTarget === document.documentElement || rawTarget === document.body;
+        const keyTarget = isRootTarget ? document : rawTarget;
+
+        const pos = isRootTarget
+            ? readScrollRootPos()
+            : { top: rawTarget.scrollTop || 0, left: rawTarget.scrollLeft || 0 };
+
+        const prev = scrollPositions.get(keyTarget) || { top: 0, left: 0 };
+        scrollPositions.set(keyTarget, pos);
+
+        const delta = Math.abs(pos.top - prev.top) + Math.abs(pos.left - prev.left);
+        if (delta <= 0) return;
 
         scrollDistanceAcc += delta;
-        if (scrollDistanceAcc >= 190 && performance.now() - lastScrollTickAt >= 115) {
+        if (scrollDistanceAcc >= 160 && performance.now() - lastScrollTickAt >= 105) {
             scrollDistanceAcc = 0;
+            tryResume();
             play('scroll');
         }
-    }, { passive: true });
+    }, { passive: true, capture: true });
 
     window.marzoftSfx = {
         play,
         isEnabled,
-        setEnabled
+        setEnabled,
+        isScrollEnabled,
+        setScrollEnabled
     };
 })();
