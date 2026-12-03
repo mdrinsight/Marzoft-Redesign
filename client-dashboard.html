@@ -8,37 +8,76 @@
 <!-- Instant Global Theme Persistence (Prevents white flash on load) -->
 <script>
     (() => {
-        const getStoredTheme = () => {
+        const THEME_MODES = ['system', 'light', 'dark'];
+        const THEME_LABELS = {
+            system: 'Theme: System (Auto)',
+            light: 'Theme: Light',
+            dark: 'Theme: Dark'
+        };
+        const systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+        const getStoredMode = () => {
             try {
-                return localStorage.getItem('marzoft-theme') || localStorage.getItem('mz_theme');
+                const raw = localStorage.getItem('marzoft-theme') || localStorage.getItem('mz_theme');
+                return THEME_MODES.includes(raw) ? raw : 'system';
             } catch {
-                return null;
+                return 'system';
             }
         };
+
+        const updateButtons = (mode) => {
+            const label = THEME_LABELS[mode] || THEME_LABELS.system;
+            document.querySelectorAll('#dashboardThemeToggle, [data-marzoft-dashboard-action="appearance"]').forEach((btn) => {
+                btn.setAttribute('aria-label', label);
+                btn.setAttribute('title', label);
+                btn.dataset.themeMode = mode;
+            });
+        };
+
         const applyTheme = (value, { persist = false } = {}) => {
-            const theme = value === 'dark' ? 'dark' : 'light';
-            document.documentElement.dataset.theme = theme;
-            document.documentElement.classList.toggle('dark', theme === 'dark');
+            const mode = THEME_MODES.includes(value) ? value : 'system';
+            const resolved = mode === 'system' ? (systemThemeQuery.matches ? 'dark' : 'light') : mode;
+            document.documentElement.dataset.themeMode = mode;
+            document.documentElement.dataset.theme = resolved;
+            document.documentElement.classList.toggle('dark', resolved === 'dark');
+            updateButtons(mode);
             if (persist) {
                 try {
-                    localStorage.setItem('marzoft-theme', theme);
-                    localStorage.setItem('mz_theme', theme);
+                    localStorage.setItem('marzoft-theme', mode);
+                    localStorage.setItem('mz_theme', mode);
                 } catch {
                     // Theme still applies when storage is unavailable.
                 }
             }
-            return theme;
+            return resolved;
         };
-        const saved = getStoredTheme();
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const theme = (saved === 'dark' || saved === 'light') ? saved : (prefersDark ? 'dark' : 'light');
+
+        const initialMode = getStoredMode();
         window.marzoftDashboardTheme = {
-            apply: (nextTheme) => applyTheme(nextTheme),
-            toggle: () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', { persist: true })
+            apply: (nextMode) => applyTheme(nextMode),
+            toggle: () => {
+                const current = getStoredMode();
+                const nextIndex = (THEME_MODES.indexOf(current) + 1) % THEME_MODES.length;
+                return applyTheme(THEME_MODES[nextIndex], { persist: true });
+            },
+            syncButtons: () => updateButtons(getStoredMode())
         };
-        applyTheme(theme);
+        applyTheme(initialMode);
+        document.addEventListener('DOMContentLoaded', () => updateButtons(getStoredMode()));
+
+        const handleSystemThemeChange = () => {
+            if (getStoredMode() === 'system') {
+                applyTheme('system');
+            }
+        };
+        if (typeof systemThemeQuery.addEventListener === 'function') {
+            systemThemeQuery.addEventListener('change', handleSystemThemeChange);
+        } else if (typeof systemThemeQuery.addListener === 'function') {
+            systemThemeQuery.addListener(handleSystemThemeChange);
+        }
     })();
 </script>
+<script src="sfx.js" defer></script>
 
 <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -478,7 +517,14 @@
     }
 
     /* Theme Toggle Icons */
-    .dark-hidden { display: inline-block; }
+    .theme-icon-system,
+.theme-icon-sun,
+.theme-icon-moon { display: none; }
+html[data-theme-mode="system"] .theme-icon-system { display: inline-block !important; color: #2563EB; }
+html.dark[data-theme-mode="system"] .theme-icon-system { color: #60A5FA; }
+html[data-theme-mode="light"] .theme-icon-sun { display: inline-block !important; color: #F59E0B; }
+html[data-theme-mode="dark"] .theme-icon-moon { display: inline-block !important; }
+.dark-hidden { display: inline-block; }
     .light-hidden { display: none; }
     html[data-theme="dark"] .dark-hidden,
     html.dark .dark-hidden { display: none !important; }
@@ -2507,9 +2553,10 @@
         <div class="nav-actions">
             <a href="index.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> <span>Back to website</span></a>
             
-            <button class="notification-bell theme-toggle-btn" id="dashboardThemeToggle" aria-label="Toggle Theme" title="Toggle theme">
-                <i class="fa-solid fa-moon dark-hidden"></i>
-                <i class="fa-solid fa-sun light-hidden"></i>
+            <button class="notification-bell theme-toggle-btn" id="dashboardThemeToggle" aria-label="Theme: System (Auto)" title="Theme: System (Auto)">
+                <i class="fa-solid fa-desktop theme-icon-system"></i>
+                <i class="fa-solid fa-sun theme-icon-sun"></i>
+                <i class="fa-solid fa-moon theme-icon-moon"></i>
             </button>
 
             <button class="notification-bell" id="notificationBell" aria-label="Open Notifications">
@@ -2535,7 +2582,7 @@
         <a class="marzoft-dashboard-mobile-brand" href="index.html" aria-label="Back to Marzoft website">MARZOFT<span></span></a>
         <div class="marzoft-dashboard-mobile-scroll-track" id="marzoftDashboardMobileScrollTrack" aria-label="Client dashboard navigation">
             <a class="marzoft-dashboard-mobile-back" href="index.html" aria-label="Back to website" title="Back to website"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
-            <button class="marzoft-dashboard-mobile-icon-control" type="button" data-marzoft-dashboard-action="appearance" aria-label="Toggle Theme" title="Toggle Theme"><i class="fa-solid fa-moon dark-hidden" aria-hidden="true"></i><i class="fa-solid fa-sun light-hidden" aria-hidden="true"></i></button>
+            <button class="marzoft-dashboard-mobile-icon-control" type="button" data-marzoft-dashboard-action="appearance" aria-label="Theme: System (Auto)" title="Theme: System (Auto)"><i class="fa-solid fa-desktop theme-icon-system" aria-hidden="true"></i><i class="fa-solid fa-sun theme-icon-sun" aria-hidden="true"></i><i class="fa-solid fa-moon theme-icon-moon" aria-hidden="true"></i></button>
             <button class="marzoft-dashboard-mobile-icon-control" type="button" data-marzoft-dashboard-action="notifications" aria-label="Notifications" title="Notifications"><i class="fa-regular fa-bell" aria-hidden="true"></i></button>
             <span class="marzoft-dashboard-identity"><b id="marzoftDashboardAvatar">M</b><em id="marzoftDashboardIdentity">MDR</em></span>
             <button class="marzoft-dashboard-mobile-edit" type="button" data-marzoft-dashboard-action="profile" aria-label="Edit profile" title="Edit profile"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
@@ -2831,8 +2878,10 @@
 
         window.addEventListener('storage', (event) => {
             if (event.key === 'marzoft-theme' || event.key === 'mz_theme') {
-                const nextTheme = event.newValue === 'dark' ? 'dark' : 'light';
-                window.marzoftDashboardTheme?.apply(nextTheme);
+                const nextMode = (event.newValue === 'system' || event.newValue === 'light' || event.newValue === 'dark')
+                    ? event.newValue
+                    : 'system';
+                window.marzoftDashboardTheme?.apply(nextMode);
             }
         });
 

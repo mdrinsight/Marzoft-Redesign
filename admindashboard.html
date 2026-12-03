@@ -25,16 +25,26 @@
    <script>
         // Instant Dark Mode Persistence (Prevents white flash on load)
         (() => {
-            const saved = localStorage.getItem('marzoft-theme') || localStorage.getItem('mz_theme');
-            const isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            const theme = isDark ? 'dark' : 'light';
-            document.documentElement.classList.toggle('dark', isDark);
-            document.documentElement.dataset.theme = theme;
+            const THEME_MODES = ['system', 'light', 'dark'];
+            let mode = 'system';
+            try {
+                const raw = localStorage.getItem('marzoft-theme') || localStorage.getItem('mz_theme');
+                if (THEME_MODES.includes(raw)) mode = raw;
+            } catch {
+                mode = 'system';
+            }
+            const resolved = mode === 'system'
+                ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+                : mode;
+            document.documentElement.dataset.themeMode = mode;
+            document.documentElement.dataset.theme = resolved;
+            document.documentElement.classList.toggle('dark', resolved === 'dark');
         })();
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
     <script src="supabase.js"></script>
+    <script src="sfx.js" defer></script>
 
     <style>
         :root {
@@ -163,7 +173,11 @@
         <h2 id="header-title" class="font-display font-bold text-xl">Overview</h2>
       </div>
       <div class="flex items-center gap-4">
-  <button onclick="toggleTheme()" class="w-10 h-10 rounded-full inner-card flex items-center justify-center shadow-sm hover:scale-105 transition-transform"><i class="fa-solid fa-moon dark:hidden text-[var(--text-muted)]"></i><i class="fa-solid fa-sun hidden dark:block text-[var(--text-muted)]"></i></button>
+  <button id="adminThemeToggle" onclick="toggleTheme()" aria-label="Theme: System (Auto)" title="Theme: System (Auto)" class="relative w-10 h-10 rounded-full inner-card flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
+    <i class="fa-solid fa-desktop hidden [[data-theme-mode='system']_&]:block text-blue-500"></i>
+    <i class="fa-solid fa-sun hidden [[data-theme-mode='light']_&]:block text-amber-500"></i>
+    <i class="fa-solid fa-moon hidden [[data-theme-mode='dark']_&]:block text-[var(--text-muted)]"></i>
+  </button>
         <div class="w-10 h-10 rounded-full bg-mz-blue text-white flex items-center justify-center font-bold shadow-md">MZ</div>
       </div>
     </header>
@@ -571,20 +585,70 @@
     };
 
     window.toggleSidebar = () => document.getElementById('sidebar')?.classList.toggle('-translate-x-full');
+    const THEME_MODES = ['system', 'light', 'dark'];
+    const THEME_LABELS = {
+      system: 'Theme: System (Auto)',
+      light: 'Theme: Light',
+      dark: 'Theme: Dark'
+    };
+    const systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    const getSavedThemeMode = () => {
+      try {
+        const saved = localStorage.getItem('marzoft-theme') || localStorage.getItem('mz_theme');
+        return THEME_MODES.includes(saved) ? saved : 'system';
+      } catch {
+        return 'system';
+      }
+    };
+
+    const applyAdminTheme = (mode, { persist = false } = {}) => {
+      const normalized = THEME_MODES.includes(mode) ? mode : 'system';
+      const resolved = normalized === 'system'
+        ? (systemThemeQuery.matches ? 'dark' : 'light')
+        : normalized;
+      document.documentElement.dataset.themeMode = normalized;
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.classList.toggle('dark', resolved === 'dark');
+      const btn = document.getElementById('adminThemeToggle');
+      if (btn) {
+        const label = THEME_LABELS[normalized] || THEME_LABELS.system;
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+      }
+      if (persist) {
+        try {
+          localStorage.setItem('marzoft-theme', normalized);
+          localStorage.setItem('mz_theme', normalized);
+        } catch {
+          // Theme still applies when storage is unavailable.
+        }
+      }
+    };
+
+    applyAdminTheme(getSavedThemeMode());
+
+    const handleSystemThemeChange = () => {
+      if (getSavedThemeMode() === 'system') {
+        applyAdminTheme('system');
+      }
+    };
+    if (typeof systemThemeQuery.addEventListener === 'function') {
+      systemThemeQuery.addEventListener('change', handleSystemThemeChange);
+    } else if (typeof systemThemeQuery.addListener === 'function') {
+      systemThemeQuery.addListener(handleSystemThemeChange);
+    }
+
     window.toggleTheme = () => {
-      document.documentElement.classList.toggle('dark');
-      const isDark = document.documentElement.classList.contains('dark');
-      const theme = isDark ? 'dark' : 'light';
-      document.documentElement.dataset.theme = theme;
-      localStorage.setItem('marzoft-theme', theme);
-      localStorage.setItem('mz_theme', theme);
+      const current = getSavedThemeMode();
+      const nextIndex = (THEME_MODES.indexOf(current) + 1) % THEME_MODES.length;
+      applyAdminTheme(THEME_MODES[nextIndex], { persist: true });
     };
 
     window.addEventListener('storage', (event) => {
       if (event.key === 'marzoft-theme' || event.key === 'mz_theme') {
-        const theme = event.newValue === 'dark' ? 'dark' : 'light';
-        document.documentElement.classList.toggle('dark', theme === 'dark');
-        document.documentElement.dataset.theme = theme;
+        const nextMode = THEME_MODES.includes(event.newValue) ? event.newValue : 'system';
+        applyAdminTheme(nextMode);
       }
     });
     window.logout = async () => { await api.signOut(); window.location.href = 'index.html'; };

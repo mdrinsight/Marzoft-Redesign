@@ -25,13 +25,23 @@
     <!-- Instant Dark Mode Persistence (Prevents white flash on load) -->
     <script>
         (() => {
-            const saved = localStorage.getItem('marzoft-theme') || localStorage.getItem('mz_theme');
-            const isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
-            const theme = isDark ? 'dark' : 'light';
-            document.documentElement.classList.toggle('dark', isDark);
-            document.documentElement.dataset.theme = theme;
+            const getSavedThemeMode = () => {
+                try {
+                    const saved = localStorage.getItem('marzoft-theme') || localStorage.getItem('mz_theme');
+                    return (saved === 'system' || saved === 'light' || saved === 'dark') ? saved : 'system';
+                } catch {
+                    return 'system';
+                }
+            };
+            const mode = getSavedThemeMode();
+            const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const resolved = mode === 'system' ? (systemDark ? 'dark' : 'light') : mode;
+            document.documentElement.dataset.themeMode = mode;
+            document.documentElement.dataset.theme = resolved;
+            document.documentElement.classList.toggle('dark', resolved === 'dark');
         })();
     </script>
+    <script src="sfx.js" defer></script>
 
     <style>
         /* ==========================================================================
@@ -108,12 +118,29 @@
             color: #2563EB;
         }
 
-        .dark-icon-sun {
+        .theme-toggle-btn .theme-icon-system,
+        .theme-toggle-btn .dark-icon-sun,
+        .theme-toggle-btn .dark-icon-moon {
             display: none;
         }
 
-        .dark-icon-moon {
+        html[data-theme-mode="system"] .theme-toggle-btn .theme-icon-system {
             display: block;
+            color: #2563EB;
+        }
+
+        html[data-theme-mode="light"] .theme-toggle-btn .dark-icon-sun {
+            display: block;
+            color: #F59E0B;
+        }
+
+        html[data-theme-mode="dark"] .theme-toggle-btn .dark-icon-moon {
+            display: block;
+        }
+
+        html.dark[data-theme-mode="system"] .theme-toggle-btn .theme-icon-system {
+            color: #60A5FA;
+            filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.55));
         }
 
         /* 2. Core Tokens */
@@ -152,13 +179,8 @@
         }
 
         html.dark .dark-icon-sun {
-            display: block;
             color: #FBBF24;
             filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6));
-        }
-
-        html.dark .dark-icon-moon {
-            display: none;
         }
 
         /* 3. Navigation Bar (Frosted Midnight Capsule with White Brand) */
@@ -23940,228 +23962,342 @@
         }
     </style>
     <style id="your-details-fixes">
-        /* 1. Layout Architecture & Clipping Fix */
-        .project-flow-panel[data-project-panel="details"] {
-            display: flex !important;
-            flex-direction: column !important;
-            min-height: 0 !important;
-            /* Allow natural flow */
-            padding-top: 98px !important; 
-        }
-        .project-flow-panel[data-project-panel="details"] .project-details-form {
-            flex: 1 1 auto !important;
-            min-height: 0 !important;
-            overflow: visible !important;
-        }
-        
-        /* 2. Desktop Grid (2x2) */
-        .project-details-form {
-            display: grid !important;
-            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            column-gap: 18px !important;
-            row-gap: 14px !important;
-            align-items: start !important;
-        }
-
-        /* 3. Input Heights and Shared Component Family */
-        .project-field input,
-        .project-field select {
-            height: 52px !important;
-            font-size: 0.8rem !important;
-        }
-        .project-field {
+        /* 1. Layout Architecture & Zero-Overlap, Zero-Scroll Flow */
+        #booking .project-flow-panel[data-project-panel="details"] {
             display: flex !important;
             flex-direction: column !important;
             justify-content: flex-start !important;
-            height: 100% !important;
+            overflow-y: hidden !important;
+            padding-top: 64px !important;
+            padding-bottom: 16px !important;
+            z-index: 2 !important;
+        }
+        #booking .project-flow-panel[data-project-panel="details"] .project-panel-heading.compact {
+            flex: 0 0 auto !important;
+            margin-bottom: 8px !important;
+        }
+        #booking .project-flow-panel[data-project-panel="details"] .project-panel-kicker {
+            margin-bottom: 3px !important;
+        }
+        #booking .project-flow-panel[data-project-panel="details"] .project-panel-heading h3 {
+            font-size: clamp(1.24rem, 1.58vw, 1.52rem) !important;
+            line-height: 1.08 !important;
+            letter-spacing: -0.025em !important;
+        }
+        #booking .project-flow-panel[data-project-panel="details"] .project-panel-heading p {
+            margin-top: 3px !important;
+            font-size: 0.75rem !important;
+        }
+        #booking .project-flow-panel[data-project-panel="details"] .project-details-form {
+            flex: 0 0 auto !important;
+            min-height: auto !important;
+            overflow: visible !important;
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) !important;
+            row-gap: 8px !important;
+            align-items: start !important;
+            align-content: start !important;
+        }
+        .project-email-field,
+        .project-budget-field {
+            grid-column: 1 / -1 !important;
+        }
+        .project-budget-field {
+            margin-top: 2px !important;
         }
 
-        /* 4. Field Label Alignment */
-        .project-field > span {
-            font-size: 0.6rem !important;
+        /* 2. Spacious Full-Width White-Card Input System with Leading Icons */
+        #booking .project-flow-panel[data-project-panel="details"] .project-field {
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: flex-start !important;
+            gap: 4px !important;
+            height: auto !important;
+        }
+        #booking .project-flow-panel[data-project-panel="details"] .project-field > span {
+            color: #5f6e88 !important;
+            font-size: 0.55rem !important;
             font-weight: 800 !important;
-            margin-bottom: 0px !important;
+            margin-bottom: 0 !important;
             letter-spacing: 0.06em !important;
             text-transform: uppercase !important;
         }
-
-        /* 5. Budget Helper Text */
-        .project-budget-helper {
-            color: #7d8aa2 !important;
-            margin-top: 2px !important;
-            margin-bottom: 6px !important;
-            font-size: 11px !important;
-            line-height: 1.2 !important;
+        .project-input-wrap {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+        .project-input-icon {
+            position: absolute;
+            left: 13px;
+            z-index: 2;
+            font-size: 12.5px;
+            color: #8a9ab5;
+            pointer-events: none;
+            transition: color 180ms ease;
+        }
+        .project-input-wrap:focus-within .project-input-icon {
+            color: #2563eb;
+        }
+        #booking .project-flow-panel[data-project-panel="details"] .project-input-wrap input {
+            position: relative !important;
+            z-index: 1 !important;
+            width: 100% !important;
+            height: 38px !important;
+            padding: 0 14px 0 36px !important;
+            font-size: 0.8rem !important;
+            font-weight: 500 !important;
+            border-radius: 11px !important;
+            background: #f8fafc !important;
+            border: 1px solid #dfe6f1 !important;
+            color: #0b1020 !important;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.02) !important;
+            transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease !important;
+        }
+        #booking .project-flow-panel[data-project-panel="details"] .project-input-wrap input::placeholder {
+            color: #94a3b8 !important;
+        }
+        #booking .project-flow-panel[data-project-panel="details"] .project-input-wrap input:focus {
+            background: #ffffff !important;
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.11) !important;
         }
 
-        /* 6. Bottom Action Row */
-        .project-flow-panel[data-project-panel="details"] .project-panel-actions {
+        /* 3. Bottom Action Row */
+        #booking .project-flow-panel[data-project-panel="details"] .project-panel-actions {
             flex: 0 0 auto !important;
             display: flex !important;
             align-items: center !important;
             justify-content: space-between !important;
             width: 100% !important;
-            margin-top: 28px !important;
-            padding-top: 16px !important;
+            margin-top: auto !important;
+            padding-top: 10px !important;
             position: relative !important;
+            z-index: 3 !important;
         }
-
-        /* 7. Violet Orb (Decorative Circle) Z-Index and positioning */
         .project-flow-glow.glow-two {
             z-index: 0 !important;
         }
-        .project-flow-panel[data-project-panel="details"] {
-            z-index: 2 !important;
+
+        /* 4. BUDGET SLIDING TRAY (COHESIVE WHITE-CARD SYSTEM) */
+        .project-budget-header {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+            margin-bottom: 6px !important;
+            width: 100% !important;
         }
-        .project-flow-panel[data-project-panel="details"] .project-panel-actions {
-            z-index: 3 !important;
+        .project-budget-title {
+            color: #5f6e88 !important;
+            font-size: 0.56rem !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.06em !important;
+            text-transform: uppercase !important;
+            line-height: 1 !important;
+        }
+        .project-budget-helper {
+            margin: 0 !important;
+            font-size: 11px !important;
+            line-height: 1.2 !important;
+            color: #7d8aa2 !important;
+            font-weight: 500 !important;
         }
 
-        /* BUDGET SELECTOR GRID (NEW) */
         .budget-selector-grid {
+            position: relative;
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            height: 52px;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 4px;
+            padding: 4px;
+            height: auto;
             border-radius: 14px;
-            border: 1px solid #dce4f2;
-            background: transparent;
-            overflow: hidden;
+            border: 1px solid #dfe6f1;
+            background: #f3f6fb;
+            box-shadow: inset 0 1px 2px rgba(17, 26, 49, 0.04);
             width: 100%;
+            box-sizing: border-box;
         }
-        html.dark .budget-selector-grid {
-            border-color: #394b6d;
+
+        .budget-tray-glider {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1.5px solid #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14), 0 1px 3px rgba(15, 23, 42, 0.05);
+            pointer-events: none;
+            opacity: 0;
+            transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                        width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                        height 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 180ms ease;
+        }
+        .budget-tray-glider.is-visible {
+            opacity: 1;
         }
 
         .budget-segment {
-            display: grid;
-            place-items: center;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            min-height: 46px;
+            padding: 6px 6px;
             background: transparent;
-            border: none;
-            border-right: 1px solid #dce4f2;
-            padding: 0;
+            border: 1.5px solid transparent;
+            border-radius: 10px;
             cursor: pointer;
             outline: none;
-            transition: background 200ms ease, color 200ms ease;
+            transition: background-color 160ms ease, color 160ms ease;
         }
-        html.dark .budget-segment {
-            border-right-color: #394b6d;
+        .budget-segment:hover:not([aria-checked="true"]) {
+            background: rgba(255, 255, 255, 0.72);
         }
-        .budget-segment:last-child {
-            border-right: none;
+        .budget-segment:focus-visible {
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.3);
         }
 
         .budget-segment-label {
-            font-size: 11px;
-            font-weight: 600;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+            color: #334155;
+            white-space: nowrap;
+            line-height: 1.15;
+            transition: color 180ms ease;
+        }
+        .budget-segment-tier {
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
             color: #7d8aa2;
             white-space: nowrap;
-            transition: color 200ms ease;
-        }
-        html.dark .budget-segment-label {
-            color: #8a9bb8;
+            line-height: 1;
+            transition: color 180ms ease;
         }
 
-        /* Active State */
-        .budget-segment[aria-checked="true"] {
-            background: #eef3ff;
-        }
-        html.dark .budget-segment[aria-checked="true"] {
-            background: #1a2a4f;
+        /* Fallback if glider hasn't measured yet */
+        .budget-selector-grid:not(.has-glider) .budget-segment[aria-checked="true"] {
+            background: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.14), 0 1px 3px rgba(15, 23, 42, 0.05);
         }
 
         .budget-segment[aria-checked="true"] .budget-segment-label {
-            color: #2F6BFF;
-            font-weight: 700;
+            color: #0b1020;
+            font-weight: 800;
+        }
+        .budget-segment[aria-checked="true"] .budget-segment-tier {
+            color: #2563eb;
         }
         
         .project-field-error {
             color: #d12222 !important;
             font-size: 10.5px !important;
-            margin-top: 4px !important;
+            margin-top: 2px !important;
             display: block;
-        }
-        html.dark .project-field-error {
-            color: #fca5a5 !important;
         }
 
         /* Mobile specific fixes */
         @media (max-width: 767.98px) {
-            /* General Form Layout on Mobile */
-            .project-flow-panel[data-project-panel="details"] {
-                padding: 12px 14px 20px !important; /* Compact spacing */
+            #booking .project-flow-panel[data-project-panel="details"] {
+                overflow-y: auto !important;
+                padding: 12px 14px 20px !important;
                 align-items: stretch !important;
                 justify-content: flex-start !important;
             }
-            .project-flow-panel[data-project-panel="details"] .project-panel-heading {
+            #booking .project-flow-panel[data-project-panel="details"] .project-panel-heading {
                 margin-top: 0 !important;
                 margin-bottom: 12px !important;
-                transform: none !important; /* Remove translateY clipping */
-                animation: none !important; /* Avoid clipping during animation */
+                transform: none !important;
+                animation: none !important;
             }
-            .project-flow-panel[data-project-panel="details"] .project-panel-kicker {
+            #booking .project-flow-panel[data-project-panel="details"] .project-panel-kicker {
                 margin-bottom: 6px !important;
             }
-            .project-flow-panel[data-project-panel="details"] h3 {
-                font-size: 28px !important;
+            #booking .project-flow-panel[data-project-panel="details"] .project-panel-heading h3 {
+                font-size: 25px !important;
                 margin-bottom: 6px !important;
                 line-height: 1.1 !important;
             }
             
-            /* Clean Vertical Column */
-            .project-details-form {
+            #booking .project-flow-panel[data-project-panel="details"] .project-details-form {
                 display: flex !important;
                 flex-direction: column !important;
                 gap: 10px !important;
                 align-items: stretch !important;
             }
             
-            .project-field input,
-            .project-field select {
-                height: 42px !important;
+            #booking .project-flow-panel[data-project-panel="details"] .project-input-wrap input {
+                height: 44px !important;
                 font-size: 16px !important; /* Prevent iOS zoom */
-            }
-            .project-field > span {
-                margin-bottom: 4px !important;
             }
             .project-budget-helper {
                 font-size: 9.5px !important;
-                margin-bottom: 5px !important;
             }
             
-            /* Footer */
-            .project-flow-panel[data-project-panel="details"] .project-panel-actions {
+            #booking .project-flow-panel[data-project-panel="details"] .project-panel-actions {
                 margin-top: 14px !important;
                 padding-top: 16px !important;
                 position: relative !important;
                 transform: none !important;
                 bottom: auto !important;
             }
-            .project-flow-panel[data-project-panel="details"] .project-panel-actions .project-next {
+            #booking .project-flow-panel[data-project-panel="details"] .project-panel-actions .project-next {
                 height: 40px !important;
                 min-height: 40px !important;
                 padding-inline: 16px !important;
                 font-size: 12px !important;
             }
             
-            /* Move orb farther down */
             .project-flow-glow.glow-two {
                 bottom: -200px !important;
                 z-index: 0 !important;
             }
 
-            /* Budget Selector Mobile */
+            .project-budget-header {
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 2px !important;
+                margin-bottom: 6px !important;
+            }
             .budget-selector-grid {
-                height: 44px;
-                border-radius: 12px;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 4px;
+                padding: 4px;
+                height: auto;
+                border-radius: 13px;
+            }
+            .budget-segment {
+                min-height: 42px;
+                padding: 5px 8px;
+                border-radius: 9px;
+            }
+            .budget-segment:last-child {
+                grid-column: 1 / -1;
+                min-height: 36px;
+                flex-direction: row;
+                gap: 6px;
             }
             .budget-segment-label {
-                font-size: 9.5px;
+                font-size: 11.5px;
+            }
+            .budget-segment-tier {
+                font-size: 8.5px;
             }
         }
         
         @media (max-width: 360px) {
             .budget-segment-label {
-                font-size: 9px;
+                font-size: 11px;
             }
         }
     </style>
@@ -24170,21 +24306,57 @@
             const wrapper = document.querySelector('.budget-selector-grid');
             if (wrapper) {
                 const segments = Array.from(wrapper.querySelectorAll('.budget-segment'));
+                const glider = wrapper.querySelector('.budget-tray-glider');
                 const input = document.getElementById('projectBudget');
-                
+
+                const positionGlider = (target) => {
+                    if (!glider || !target) {
+                        if (glider) glider.classList.remove('is-visible');
+                        wrapper.classList.remove('has-glider');
+                        return;
+                    }
+                    const w = target.offsetWidth;
+                    const h = target.offsetHeight;
+                    if (w <= 0 || h <= 0) return;
+                    wrapper.classList.add('has-glider');
+                    glider.style.width = `${w}px`;
+                    glider.style.height = `${h}px`;
+                    glider.style.transform = `translate3d(${target.offsetLeft}px, ${target.offsetTop}px, 0)`;
+                    glider.classList.add('is-visible');
+                };
+
+                const syncBudgetSelection = (val) => {
+                    let activeSegment = null;
+                    segments.forEach((s) => {
+                        const match = Boolean(val) && s.getAttribute('data-budget-val') === val;
+                        s.setAttribute('aria-checked', String(match));
+                        if (match) activeSegment = s;
+                    });
+                    positionGlider(activeSegment);
+                };
+
+                window.syncBudgetSelector = () => syncBudgetSelection(input?.value || '');
+
                 segments.forEach(segment => {
                     segment.addEventListener('click', (e) => {
                         e.preventDefault();
                         const val = segment.getAttribute('data-budget-val');
                         input.value = val;
-                        
-                        segments.forEach(s => s.setAttribute('aria-checked', 'false'));
-                        segment.setAttribute('aria-checked', 'true');
-                        
-                        // Fire a change event so the main form validator picks it up
+                        syncBudgetSelection(val);
                         input.dispatchEvent(new Event('change', { bubbles: true }));
                     });
                 });
+
+                if (typeof ResizeObserver !== 'undefined') {
+                    new ResizeObserver(() => {
+                        const active = wrapper.querySelector('.budget-segment[aria-checked="true"]');
+                        if (active) positionGlider(active);
+                    }).observe(wrapper);
+                }
+
+                if (input?.value) {
+                    syncBudgetSelection(input.value);
+                }
             }
 
             // WhatsApp strict numeric validation
@@ -24330,10 +24502,11 @@
                     <a href="#reviews">Reviews</a>
                 </div>
                 <div class="past-nav-actions">
-                    <!-- Theme Switcher Button -->
-                    <button type="button" class="theme-toggle-btn" id="themeToggle" aria-label="Toggle Theme">
-                        <i class="fa-solid fa-moon dark-icon-moon"></i>
-                        <i class="fa-solid fa-sun dark-icon-sun"></i>
+                    <!-- Theme Switcher Button (System / Light / Dark) -->
+                    <button type="button" class="theme-toggle-btn" id="themeToggle" aria-label="Theme: System (Auto)" title="Theme: System (Auto)">
+                        <i class="fa-solid fa-desktop theme-icon-system" aria-hidden="true"></i>
+                        <i class="fa-solid fa-sun dark-icon-sun" aria-hidden="true"></i>
+                        <i class="fa-solid fa-moon dark-icon-moon" aria-hidden="true"></i>
                     </button>
                     <button type="button" class="past-nav-login" data-auth-portal-open data-marzoft-dashboard-entry>Client login</button>
                     <a href="#booking" class="past-nav-project" data-nav-project><span>Have a project?</span><i
@@ -24363,8 +24536,8 @@
         <div class="marzoft-mobile-nav-shell" id="marzoftMobileNavShell">
             <a class="marzoft-mobile-brand" href="#home" aria-label="Marzoft home">MARZOFT<span></span></a>
             <div class="marzoft-mobile-action-cluster" aria-label="Website actions">
-                <button class="marzoft-mobile-theme" id="marzoftMobileTheme" type="button" aria-label="Toggle theme">
-                    <i class="fa-solid fa-moon" aria-hidden="true"></i><i class="fa-solid fa-sun" aria-hidden="true"></i>
+                <button class="marzoft-mobile-theme" id="marzoftMobileTheme" type="button" aria-label="Theme: System (Auto)" title="Theme: System (Auto)">
+                    <i class="fa-solid fa-desktop theme-icon-system" aria-hidden="true"></i><i class="fa-solid fa-sun" aria-hidden="true"></i><i class="fa-solid fa-moon" aria-hidden="true"></i>
                 </button>
                 <button class="marzoft-mobile-dashboard" type="button" data-auth-portal-open data-marzoft-dashboard-entry><i class="fa-solid fa-user" aria-hidden="true"></i><span>Dashboard</span></button>
                 <a class="marzoft-mobile-project" href="#booking" data-nav-project><span class="marzoft-mobile-project-full">Have a project?</span><span class="marzoft-mobile-project-short">Project</span><i aria-hidden="true">↗</i></a>
@@ -25475,13 +25648,13 @@
                     justify-content: center;
                 }
 
-                /* Subtly vertical portrait proportions: taller than wide, as originally styled */
+                /* Subtly vertical portrait proportions: spacious enough for every step without crowding */
                 #booking .final-action-card.project-flow-card {
                     width: 100%;
-                    max-width: 460px;
-                    height: clamp(525px, 62vh, 580px);
-                    min-height: 510px;
-                    max-height: calc(100dvh - var(--nav-height, 74px) - 28px);
+                    max-width: 492px;
+                    height: clamp(560px, 68vh, 620px);
+                    min-height: 540px;
+                    max-height: calc(100dvh - var(--nav-height, 74px) - 24px);
                     padding: 0;
                     margin: 0;
                 }
@@ -25840,41 +26013,62 @@
                                 <section class="project-flow-panel" data-project-panel="details" aria-hidden="true">
                                     <div class="project-panel-heading compact">
                                         <span class="project-panel-kicker">YOUR DETAILS</span>
-                                        <h3>Where should we<br>reach you?</h3>
+                                        <h3>Where should we reach you?</h3>
                                         <p id="projectDetailsNote">We'll save this after you sign in.</p>
                                     </div>
                                     <form class="project-details-form" id="projectDetailsForm">
-                                        <label class="project-field"><span>YOUR NAME</span><input id="projectName"
-                                                name="name" autocomplete="name" required
-                                                placeholder="Your full name"></label>
-                                        <label class="project-field"><span>EMAIL</span><input id="projectEmail"
-                                                name="email" type="email" autocomplete="email" required
-                                                placeholder="you@business.com"></label>
-                                        <label class="project-field"><span>WHATSAPP</span><input id="projectWhatsapp"
-                                                name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel"
-                                                pattern="[0-9]{10,15}" minlength="10" maxlength="15" required
-                                                aria-describedby="projectWhatsappError" placeholder="Your number"><small
-                                                class="project-field-error" id="projectWhatsappError" aria-live="polite"></small></label>
-                                        <label class="project-field project-budget-field"><span>BUDGET RANGE</span><small
-                                                class="project-budget-helper">Estimate only — final price may vary.</small>
+                                        <label class="project-field"><span>YOUR NAME</span>
+                                            <span class="project-input-wrap">
+                                                <i class="fa-regular fa-user project-input-icon" aria-hidden="true"></i>
+                                                <input id="projectName" name="name" autocomplete="name" required placeholder="Your full name">
+                                            </span>
+                                        </label>
+                                        <label class="project-field project-email-field"><span>EMAIL</span>
+                                            <span class="project-input-wrap">
+                                                <i class="fa-regular fa-envelope project-input-icon" aria-hidden="true"></i>
+                                                <input id="projectEmail" name="email" type="email" autocomplete="email" required placeholder="you@business.com">
+                                            </span>
+                                        </label>
+                                        <label class="project-field"><span>WHATSAPP</span>
+                                            <span class="project-input-wrap">
+                                                <i class="fa-brands fa-whatsapp project-input-icon" aria-hidden="true"></i>
+                                                <input id="projectWhatsapp" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel"
+                                                    pattern="[0-9]{10,15}" minlength="10" maxlength="15" required
+                                                    aria-describedby="projectWhatsappError" placeholder="Your WhatsApp number">
+                                            </span>
+                                            <small class="project-field-error" id="projectWhatsappError" aria-live="polite"></small>
+                                        </label>
+                                        <div class="project-field project-budget-field" role="group" aria-labelledby="projectBudgetTitle">
+                                            <div class="project-budget-header">
+                                                <span class="project-budget-title" id="projectBudgetTitle">BUDGET RANGE</span>
+                                                <small class="project-budget-helper">Estimate only — final price may vary.</small>
+                                            </div>
                                             <input id="projectBudget" name="budget" type="hidden" value="">
                                             <div class="budget-selector-grid" role="radiogroup" aria-label="Estimated budget">
+                                                <span class="budget-tray-glider" aria-hidden="true"></span>
                                                 <button type="button" role="radio" aria-checked="false" class="budget-segment" data-budget-val="under_10k">
-                                                    <span class="budget-segment-label">&lt;₹10K</span>
+                                                    <span class="budget-segment-label">&lt; ₹10K</span>
+                                                    <span class="budget-segment-tier">Starter</span>
                                                 </button>
                                                 <button type="button" role="radio" aria-checked="false" class="budget-segment" data-budget-val="10k_25k">
                                                     <span class="budget-segment-label">₹10–25K</span>
+                                                    <span class="budget-segment-tier">Growth</span>
                                                 </button>
                                                 <button type="button" role="radio" aria-checked="false" class="budget-segment" data-budget-val="25k_50k">
                                                     <span class="budget-segment-label">₹25–50K</span>
+                                                    <span class="budget-segment-tier">Scale</span>
                                                 </button>
                                                 <button type="button" role="radio" aria-checked="false" class="budget-segment" data-budget-val="50k_plus">
                                                     <span class="budget-segment-label">₹50K+</span>
+                                                    <span class="budget-segment-tier">Custom</span>
                                                 </button>
                                                 <button type="button" role="radio" aria-checked="false" class="budget-segment" data-budget-val="not_sure">
                                                     <span class="budget-segment-label">Not sure</span>
+                                                    <span class="budget-segment-tier">Flexible</span>
                                                 </button>
-                                            </div><small class="project-field-error" id="projectBudgetError" aria-live="polite"></small></label>
+                                            </div>
+                                            <small class="project-field-error" id="projectBudgetError" aria-live="polite"></small>
+                                        </div>
                                     </form>
                                     <div class="project-panel-actions">
                                         <button type="button" class="project-back" data-project-back>← Back</button>
@@ -26968,6 +27162,7 @@
                 document.getElementById('projectEmail').value = draft.email;
                 document.getElementById('projectWhatsapp').value = draft.whatsapp;
                 document.getElementById('projectBudget').value = draft.budget;
+                window.syncBudgetSelector?.();
                 authEmail.value = draft.email;
             };
 
@@ -27022,7 +27217,10 @@
             });
 
             typeNext?.addEventListener('click', () => showPanel('goals'));
-            goalsNext?.addEventListener('click', () => showPanel('details'));
+            goalsNext?.addEventListener('click', () => {
+                showPanel('details');
+                requestAnimationFrame(() => window.syncBudgetSelector?.());
+            });
 
             const continueToAuth = () => {
                 if (!detailsForm.reportValidity()) return;
@@ -27131,6 +27329,7 @@
                 try { sessionStorage.removeItem(intentKey); } catch (error) { /* no-op */ }
                 setStatus('', 'success', false);
                 showPanel('success');
+                window.marzoftSfx?.play('success');
             };
 
             googleButton?.addEventListener('click', async () => {
@@ -28555,7 +28754,71 @@
                 });
             }
 
-            // 2. Universal Welcome Screen (Fires on every visit / refresh)
+            // 2. Smart Welcome Screen:
+            // Show ONLY on:
+            //   a) Manual page reload
+            //   b) First-ever visit or returning after > 30 minutes away
+            //   c) First time this user logs in (even if returning from OAuth/login)
+            // Never show when navigating back from internal pages (client-dashboard, adminlogin, admindashboard, etc.)
+            const LAST_SEEN_KEY = 'marzoft-last-seen';
+            const GREETED_UID_KEY = 'marzoft-greeted-uid';
+            const SESSION_SEEN_KEY = 'marzoft-welcome-shown';
+            const AWAY_THRESHOLD_MS = 30 * 60 * 1000;
+
+            const navEntry = performance.getEntriesByType?.('navigation')?.[0];
+            const navType = navEntry?.type || (performance.navigation?.type === 1 ? 'reload' : performance.navigation?.type === 2 ? 'back_forward' : 'navigate');
+
+            let sameOriginReferrer = false;
+            try {
+                if (document.referrer) {
+                    const refUrl = new URL(document.referrer);
+                    sameOriginReferrer = refUrl.origin === window.location.origin ||
+                        (window.location.protocol === 'file:' && refUrl.protocol === 'file:');
+                }
+            } catch {
+                sameOriginReferrer = false;
+            }
+
+            let lastSeenAt = 0;
+            let greetedUid = '';
+            let sessionAlreadyShown = false;
+            try {
+                lastSeenAt = Number(localStorage.getItem(LAST_SEEN_KEY) || '0');
+                greetedUid = localStorage.getItem(GREETED_UID_KEY) || '';
+                sessionAlreadyShown = sessionStorage.getItem(SESSION_SEEN_KEY) === '1';
+                if (!isLoggedIn) {
+                    localStorage.removeItem(GREETED_UID_KEY);
+                }
+            } catch {
+                // Storage unavailable; proceed gracefully.
+            }
+
+            const isManualReload = navType === 'reload';
+            const isBackForward = navType === 'back_forward';
+            const isLongAbsence = !lastSeenAt || (Date.now() - lastSeenAt > AWAY_THRESHOLD_MS);
+            const isFirstTimeLogin = isLoggedIn && Boolean(user?.id) && greetedUid !== user.id;
+            const isInternalReturn = isBackForward || (navType === 'navigate' && sameOriginReferrer);
+
+            const shouldShowWelcome = isFirstTimeLogin || isManualReload || (!isInternalReturn && (isLongAbsence || !sessionAlreadyShown));
+
+            const stampVisit = () => {
+                try {
+                    localStorage.setItem(LAST_SEEN_KEY, String(Date.now()));
+                    sessionStorage.setItem(SESSION_SEEN_KEY, '1');
+                    if (isLoggedIn && user?.id) {
+                        localStorage.setItem(GREETED_UID_KEY, user.id);
+                    }
+                } catch {
+                    // Ignore storage errors.
+                }
+            };
+            stampVisit();
+            window.addEventListener('pagehide', stampVisit);
+
+            if (!shouldShowWelcome) {
+                return;
+            }
+
             const isDark = document.documentElement.classList.contains('dark') || document.documentElement.dataset.theme === 'dark';
             const overlay = document.createElement('div');
             overlay.id = 'marzoft-universal-greeting';
@@ -28702,30 +28965,87 @@
         })();
 
         // ======================================================================
-        // THEME SWITCHER ENGINE (LIGHT / DARK)
+        // THEME SWITCHER ENGINE (SYSTEM / LIGHT / DARK)
         // ======================================================================
-        window.applyTheme = (theme) => {
-            const isDark = theme === 'dark';
-            document.documentElement.classList.toggle('dark', isDark);
-            document.documentElement.dataset.theme = theme;
-            localStorage.setItem('marzoft-theme', theme);
-            localStorage.setItem('mz_theme', theme);
+        const THEME_MODES = ['system', 'light', 'dark'];
+        const THEME_LABELS = {
+            system: 'Theme: System (Auto)',
+            light: 'Theme: Light',
+            dark: 'Theme: Dark'
+        };
+        const systemThemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+        const getSavedThemeMode = () => {
+            try {
+                const saved = localStorage.getItem('marzoft-theme') || localStorage.getItem('mz_theme');
+                return THEME_MODES.includes(saved) ? saved : 'system';
+            } catch {
+                return 'system';
+            }
+        };
+
+        const updateThemeButtons = (mode) => {
+            const label = THEME_LABELS[mode] || THEME_LABELS.system;
+            ['themeToggle', 'marzoftMobileTheme'].forEach((id) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.setAttribute('aria-label', label);
+                btn.setAttribute('title', label);
+                btn.dataset.themeMode = mode;
+            });
+        };
+
+        const resolveAndSetDomTheme = (mode) => {
+            const normalizedMode = THEME_MODES.includes(mode) ? mode : 'system';
+            const resolved = normalizedMode === 'system'
+                ? (systemThemeQuery.matches ? 'dark' : 'light')
+                : normalizedMode;
+            document.documentElement.dataset.themeMode = normalizedMode;
+            document.documentElement.dataset.theme = resolved;
+            document.documentElement.classList.toggle('dark', resolved === 'dark');
+            updateThemeButtons(normalizedMode);
+            return resolved;
+        };
+
+        window.applyTheme = (mode, { persist = true } = {}) => {
+            const normalizedMode = THEME_MODES.includes(mode) ? mode : 'system';
+            resolveAndSetDomTheme(normalizedMode);
+            if (persist) {
+                try {
+                    localStorage.setItem('marzoft-theme', normalizedMode);
+                    localStorage.setItem('mz_theme', normalizedMode);
+                } catch {
+                    // Theme still applies when storage is unavailable.
+                }
+            }
         };
 
         window.toggleTheme = () => {
-            const currentIsDark = document.documentElement.classList.contains('dark') || document.documentElement.dataset.theme === 'dark';
-            const nextTheme = currentIsDark ? 'light' : 'dark';
-            window.applyTheme(nextTheme);
+            const currentMode = getSavedThemeMode();
+            const nextIndex = (THEME_MODES.indexOf(currentMode) + 1) % THEME_MODES.length;
+            window.applyTheme(THEME_MODES[nextIndex]);
         };
 
+        updateThemeButtons(getSavedThemeMode());
         document.getElementById('themeToggle')?.addEventListener('click', window.toggleTheme);
 
-        // Cross-tab theme synchronization
+        // Immediately sync when OS/system theme changes while in 'system' mode
+        const handleSystemThemeChange = () => {
+            if (getSavedThemeMode() === 'system') {
+                resolveAndSetDomTheme('system');
+            }
+        };
+        if (typeof systemThemeQuery.addEventListener === 'function') {
+            systemThemeQuery.addEventListener('change', handleSystemThemeChange);
+        } else if (typeof systemThemeQuery.addListener === 'function') {
+            systemThemeQuery.addListener(handleSystemThemeChange);
+        }
+
+        // Cross-tab theme mode synchronization
         window.addEventListener('storage', (event) => {
             if (event.key === 'marzoft-theme' || event.key === 'mz_theme') {
-                const nextTheme = event.newValue === 'dark' ? 'dark' : 'light';
-                document.documentElement.classList.toggle('dark', nextTheme === 'dark');
-                document.documentElement.dataset.theme = nextTheme;
+                const nextMode = THEME_MODES.includes(event.newValue) ? event.newValue : 'system';
+                resolveAndSetDomTheme(nextMode);
             }
         });
     </script>
@@ -32945,9 +33265,13 @@
                 font-size: .83rem !important;
             }
 
-            .marzoft-mobile-theme .fa-sun { display: none; }
-            html.dark .marzoft-mobile-theme .fa-moon { display: none; }
-            html.dark .marzoft-mobile-theme .fa-sun { display: block; }
+            .marzoft-mobile-theme .theme-icon-system,
+            .marzoft-mobile-theme .fa-sun,
+            .marzoft-mobile-theme .fa-moon { display: none !important; }
+            html[data-theme-mode="system"] .marzoft-mobile-theme .theme-icon-system { display: block !important; color: #2563EB; }
+            html.dark[data-theme-mode="system"] .marzoft-mobile-theme .theme-icon-system { color: #60A5FA; }
+            html[data-theme-mode="light"] .marzoft-mobile-theme .fa-sun { display: block !important; color: #F59E0B; }
+            html[data-theme-mode="dark"] .marzoft-mobile-theme .fa-moon { display: block !important; }
 
             .marzoft-mobile-dashboard {
                 gap: 4px;
