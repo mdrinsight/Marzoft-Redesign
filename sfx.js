@@ -23,13 +23,27 @@
         'input',
         'textarea',
         'select',
-        '.faq-item',
         '.faq-header',
         '.faq-question',
+        '.faq-tab',
+        '.faq-q',
+        '.faq-link',
+        '.closing-phase-pill',
+        '.std-tab',
+        '.d-idx',
         '.project-choice',
         '.project-goal',
         '.budget-segment',
         '.project-intro-trigger',
+        '.project-next',
+        '.project-back',
+        '.project-auth-back',
+        '.project-auth-submit',
+        '.google-auth-button',
+        '.project-success-button',
+        '.past-wa-open',
+        '.past-wa-close',
+        '.past-wa-send',
         '.mobile-pressable',
         '.nav-item',
         '.tab-btn',
@@ -37,23 +51,36 @@
         '.nav-profile',
         '.notification-bell',
         '.whatsapp-floating-cta',
+        '.review-stars-input label',
+        '.reviews-arrow',
+        '.past-add-review',
+        '.final-wa-link',
         '[data-project-open]',
+        '[data-project-next]',
+        '[data-project-back]',
+        '[data-auth-mode]',
         '[data-auth-portal-open]',
         '[data-auth-portal-close]',
         '[data-review-open]',
+        '[data-review-prev]',
+        '[data-review-next]',
         '[data-nav-project]',
+        '[data-business-whatsapp-link]',
+        '[data-whatsapp-compose]',
         '[data-hidden-admin-trigger]',
+        '[data-marzoft-dashboard-entry]',
         '[data-marzoft-dashboard-action]',
         '[data-dashboard-menu-action]',
-        '[data-stage]'
+        '[data-stage]',
+        '[data-std]',
+        '[data-ftab]',
+        '[data-cphase]'
     ].join(', ');
 
     const INTERACTIVE_CARD_SELECTOR = [
         '.process-step-item',
         '.process-visual-box',
         '.hero-exact-card-point',
-        '.hero-exact-panel',
-        '.approach-statement',
         '.approach-principles > div',
         '.decision-window',
         '.review-card',
@@ -71,11 +98,12 @@
         '.notification-item',
         '.search-input-box',
         '.search-result',
-        '.eyebrow-pill',
         '.step-pill',
-        '.final-card-eyebrow',
-        '.project-panel-kicker',
-        '[class*="card"]'
+        '.std-card',
+        '.pillar-card',
+        '.a4-step',
+        '.proof-row',
+        '.dc-item'
     ].join(', ');
 
     const TEXT_ENTRY_SELECTOR = 'input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), textarea';
@@ -411,7 +439,7 @@
             if (nowMs - lastKeyAt < 18) return;
             lastKeyAt = nowMs;
         } else {
-            if (nowMs - lastTriggerAt < 30) return;
+            if (nowMs - lastTriggerAt < 22) return;
             lastTriggerAt = nowMs;
         }
 
@@ -424,6 +452,11 @@
         };
 
         if (ctx.state === 'suspended') {
+            tryResume();
+            if (meta.fromGesture) {
+                scheduleProfile(ctx, kind, safeMeta);
+                return;
+            }
             ctx.resume()
                 .then(() => {
                     if (ctx.state === 'running') {
@@ -456,19 +489,19 @@
         }
 
         if (
-            el.matches('.faq-item, .faq-header, .faq-question, .accordion-trigger, .profile-open-btn, .profile-more-btn, .toolkit-trigger, .story-detail-toggle, .past-menu-toggle, .marzoft-mobile-menu-control, .notification-bell, summary')
+            el.matches('.faq-header, .faq-question, .faq-q, .accordion-trigger, .profile-open-btn, .profile-more-btn, .toolkit-trigger, .story-detail-toggle, .past-menu-toggle, .marzoft-mobile-menu-control, .notification-bell, .past-wa-open, summary')
         ) {
             return 'expand';
         }
 
         if (
-            el.matches('.budget-segment, .project-choice, .project-goal, [role="radio"], [role="tab"], .tab-btn, .filter-btn, [data-stage]')
+            el.matches('.budget-segment, .project-choice, .project-goal, [role="radio"], [role="tab"], .tab-btn, .filter-btn, [data-stage], [data-std], [data-ftab], [data-cphase], [data-auth-mode], .std-tab, .faq-tab, .closing-phase-pill, .d-idx, .review-stars-input label')
         ) {
             return 'select';
         }
 
         if (
-            el.matches('.project-next, .project-intro-cta, .past-nav-project, .google-auth-button, [type="submit"], .btn-primary, .cta-btn, [data-project-open], .aw-cta, .about-hero-cta, .btn-hero-story, .btn-solid-primary, .btn-primary-marzoft')
+            el.matches('.project-next, .project-intro-cta, .project-intro-trigger, .project-auth-submit, .project-success-button, .past-wa-send, .past-nav-project, .google-auth-button, [type="submit"], .btn-primary, .cta-btn, [data-project-open], [data-project-next], .aw-cta, .about-hero-cta, .btn-hero-story, .btn-solid-primary, .btn-primary-marzoft')
         ) {
             return 'confirm';
         }
@@ -479,10 +512,6 @@
 
         if (el.matches(INTERACTIVE_CARD_SELECTOR)) {
             return 'card';
-        }
-
-        if (el.matches('h1, h2, h3, h4, p, span, strong, em, small, img, svg, i, b')) {
-            return 'touch';
         }
 
         return 'tap';
@@ -543,42 +572,37 @@
         return typeof touch?.clientX === 'number' ? touch.clientX : null;
     };
 
-    const handlePointerOrClick = (event, source = 'pointer') => {
+    const handleClickActivation = (event, source = 'click') => {
         const nowMs = performance.now();
-        if (source === 'pointer' && nowMs - lastPointerTime < 85) return;
-        if ((source === 'click' || source === 'context') && nowMs - lastPointerTime < 350) return;
+        if (nowMs - lastPointerTime < 22) return;
 
         tryResume();
-        lastPointerTime = nowMs;
         const clientX = getEventClientX(event);
-
-        if (source === 'context' || event.button === 2) {
-            play('context', { pan: computeCoordsPan(null, clientX) });
-            return;
-        }
 
         if (event.target?.closest?.('[data-rasool-rig]')) {
             return;
         }
 
         const resolved = resolveInteractiveTarget(event.target);
-        if (resolved && resolved.kind) {
-            play(resolved.kind, {
-                pan: computeCoordsPan(resolved.el, clientX),
-                index: (resolved.kind === 'select' || resolved.kind === 'card') ? computeOptionIndex(resolved.el) : 0
-            });
+        if (!resolved || !resolved.kind) {
             return;
         }
 
-        const fallbackEl = event.target?.nodeType === 1 ? event.target : event.target?.parentElement;
-        const fallbackKind = fallbackEl ? classifyTarget(fallbackEl) : 'touch';
-        play(fallbackKind || 'touch', { pan: computeCoordsPan(fallbackEl, clientX) });
+        lastPointerTime = nowMs;
+        if (source === 'context' || event.button === 2) {
+            play('context', { pan: computeCoordsPan(resolved.el, clientX), fromGesture: true });
+            return;
+        }
+
+        play(resolved.kind, {
+            pan: computeCoordsPan(resolved.el, clientX),
+            index: (resolved.kind === 'select' || resolved.kind === 'card') ? computeOptionIndex(resolved.el) : 0,
+            fromGesture: true
+        });
     };
 
-    document.addEventListener('touchstart', (event) => handlePointerOrClick(event, 'pointer'), { passive: true, capture: true });
-    document.addEventListener('pointerdown', (event) => handlePointerOrClick(event, 'pointer'), { passive: true, capture: true });
-    document.addEventListener('contextmenu', (event) => handlePointerOrClick(event, 'context'), { passive: true, capture: true });
-    document.addEventListener('click', (event) => handlePointerOrClick(event, 'click'), { passive: true, capture: true });
+    document.addEventListener('contextmenu', (event) => handleClickActivation(event, 'context'), { passive: true, capture: true });
+    document.addEventListener('click', (event) => handleClickActivation(event, 'click'), { passive: true, capture: true });
 
     document.addEventListener('keydown', (event) => {
         tryResume();
@@ -595,16 +619,16 @@
 
             if (event.key === ' ') {
                 lastKeydownAt = performance.now();
-                play('keySpace');
+                play('keySpace', { fromGesture: true });
             } else if (event.key === 'Backspace' || event.key === 'Delete') {
                 lastKeydownAt = performance.now();
-                play('keyDelete');
+                play('keyDelete', { fromGesture: true });
             } else if (event.key === 'Enter') {
                 lastKeydownAt = performance.now();
-                play('keyReturn');
+                play('keyReturn', { fromGesture: true });
             } else if (event.key && event.key.length === 1) {
                 lastKeydownAt = performance.now();
-                play('key', { pan: cursorRatio });
+                play('key', { pan: cursorRatio, fromGesture: true });
             }
             return;
         }
@@ -616,7 +640,8 @@
         if (resolved && resolved.kind) {
             play(resolved.kind, {
                 pan: computeCoordsPan(resolved.el),
-                index: (resolved.kind === 'select' || resolved.kind === 'card') ? computeOptionIndex(resolved.el) : 0
+                index: (resolved.kind === 'select' || resolved.kind === 'card') ? computeOptionIndex(resolved.el) : 0,
+                fromGesture: true
             });
         }
     }, { passive: true, capture: true });
@@ -628,13 +653,13 @@
 
         const inputType = event.inputType || '';
         if (inputType.startsWith('delete')) {
-            play('keyDelete');
+            play('keyDelete', { fromGesture: true });
         } else if (inputType === 'insertLineBreak') {
-            play('keyReturn');
+            play('keyReturn', { fromGesture: true });
         } else if (event.data === ' ') {
-            play('keySpace');
+            play('keySpace', { fromGesture: true });
         } else {
-            play('key');
+            play('key', { fromGesture: true });
         }
     }, { passive: true, capture: true });
 

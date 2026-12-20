@@ -41,6 +41,7 @@
             document.documentElement.classList.toggle('dark', resolved === 'dark');
         })();
     </script>
+    <script src="sfx.js?v=20261220-1" defer></script>
 
     <style>
         /* ==========================================================================
@@ -201,7 +202,7 @@
 
         html.dark .past-nav-links a,
         html.dark .past-nav-login {
-            color: #94A3B8 !important;
+            color: #CBD5E1 !important;
         }
 
         html.dark .past-nav-links a:hover,
@@ -212,6 +213,8 @@
 
         html.dark .past-nav-links a::after {
             background: #3B82F6 !important;
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.55) !important;
+        }
             box-shadow: 0 0 10px #3B82F6;
         }
 
@@ -4548,11 +4551,18 @@
            09. FOOTER
            ========================================================================== */
         .site-footer {
-            background-color: var(--dark-cta-bg);
-            border-top: 1px solid #1E293B;
+            background-color: #FFFFFF;
+            border-top: 1px solid var(--border-light);
             padding: 26px 0;
-            color: #64748B;
+            color: var(--text-muted);
             font-size: 0.86rem;
+            transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+
+        html.dark .site-footer {
+            background-color: var(--dark-cta-bg);
+            border-top-color: #1E293B;
+            color: #94A3B8;
         }
 
         .footer-inner {
@@ -4570,7 +4580,20 @@
             flex-wrap: wrap;
         }
 
+        .footer-links a {
+            color: #334155;
+            transition: color 0.2s ease;
+        }
+
         .footer-links a:hover {
+            color: var(--blue-primary);
+        }
+
+        html.dark .footer-links a {
+            color: #94A3B8;
+        }
+
+        html.dark .footer-links a:hover {
             color: #FFFFFF;
         }
 
@@ -4578,7 +4601,24 @@
             display: flex;
             gap: 16px;
             font-size: 1.05rem;
+            color: var(--text-navy);
+        }
+
+        .footer-socials a {
+            color: inherit;
+            transition: color 0.2s ease;
+        }
+
+        .footer-socials a:hover {
+            color: var(--blue-primary);
+        }
+
+        html.dark .footer-socials {
             color: #E2E8F0;
+        }
+
+        html.dark .footer-socials a:hover {
+            color: #60A5FA;
         }
 
         /* ==========================================================================
@@ -7784,18 +7824,19 @@
         .past-nav-links {
             display: flex;
             align-items: center;
-            gap: 34px;
-            margin-left: 100px
+            gap: clamp(18px, 2.2vw, 30px);
+            margin-left: 0;
         }
 
         .past-nav-links a,
         .past-nav-login {
             position: relative;
-            color: #59647b;
+            color: #334155;
             background: transparent;
             border: 0;
-            font: 800 .64rem/1 'Manrope', sans-serif;
-            letter-spacing: .11em;
+            white-space: nowrap;
+            font: 700 12.5px/1 'Manrope', sans-serif;
+            letter-spacing: .045em;
             text-transform: uppercase;
             text-decoration: none;
             transition: color .25s ease
@@ -7804,11 +7845,12 @@
         .past-nav-links a::after {
             position: absolute;
             right: 0;
-            bottom: -8px;
+            bottom: -7px;
             left: 0;
-            height: 1px;
+            height: 2px;
+            border-radius: 999px;
             content: "";
-            background: #2861e6;
+            background: #2563EB;
             transform: scaleX(0);
             transform-origin: right;
             transition: transform .3s ease
@@ -7817,7 +7859,7 @@
         .past-nav-links a:hover,
         .past-nav-links a.is-current,
         .past-nav-login:hover {
-            color: #18213a
+            color: #0B1020
         }
 
         .past-nav-links a:hover::after,
@@ -7829,7 +7871,7 @@
         .past-nav-actions {
             display: flex;
             align-items: center;
-            gap: 18px
+            gap: 14px
         }
 
         .past-nav-project {
@@ -8779,7 +8821,7 @@
             }
         }
 
-        @media (max-width:850px) {
+        @media (max-width:767.98px) {
             .past-nav-header {
                 top: 12px;
                 padding: 0 14px
@@ -21511,21 +21553,21 @@
         }
 
         .past-nav-pill {
-            width: min(1100px, 100%);
-            height: 56px
+            width: min(1160px, 100%);
+            height: 60px
         }
 
         .past-navbar {
-            padding: 0 10px 0 22px
+            padding: 0 12px 0 24px
         }
 
         .past-nav-links {
-            gap: 27px;
-            margin-left: 60px
+            gap: clamp(18px, 2.2vw, 30px);
+            margin-left: 0
         }
 
         .past-nav-project {
-            min-height: 40px
+            min-height: 42px
         }
 
         .reviews-section.past-reviews-section {
@@ -21975,6 +22017,46 @@
 
             .past-review-arrow {
                 display: none
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .past-navbar {
+                padding: 0 10px 0 18px
+            }
+
+            .past-nav-links {
+                margin-left: 0;
+                gap: 14px
+            }
+
+            .past-nav-links a,
+            .past-nav-login {
+                font-size: 11.5px;
+                letter-spacing: .03em
+            }
+
+            .past-nav-actions {
+                gap: 10px
+            }
+        }
+
+        @media (max-width: 900px) {
+            .past-nav-links {
+                gap: 11px
+            }
+
+            .past-nav-links a,
+            .past-nav-login {
+                font-size: 11px;
+                letter-spacing: .02em
+            }
+
+            .past-nav-project {
+                min-height: 38px;
+                padding: 0 12px;
+                gap: 6px;
+                font-size: .6rem
             }
         }
 
@@ -24699,9 +24781,9 @@
                     <span>MARZOFT<i aria-hidden="true"></i></span>
                 </a>
                 <div class="past-nav-links">
+                    <a href="#home" class="is-current" aria-current="location">Home</a>
                     <a href="about.html">About</a>
                     <a href="services.html">Services</a>
-                    <a href="#process">Process</a>
                     <a href="#reviews">Reviews</a>
                 </div>
                 <div class="past-nav-actions">
@@ -24723,10 +24805,9 @@
         </div>
         <div class="past-mobile-menu" id="mobileDrawer" aria-hidden="true">
             <ul class="mobile-menu-list">
-                <li><a href="#home">Home</a></li>
+                <li><a href="#home" class="is-current" aria-current="location">Home</a></li>
                 <li><a href="about.html">About</a></li>
                 <li><a href="services.html">Services</a></li>
-                <li><a href="#process">Process</a></li>
                 <li><a href="#reviews">Reviews</a></li>
             </ul>
             <div class="past-mobile-actions">
@@ -24761,10 +24842,9 @@
             </div>
         </div>
         <div class="marzoft-mobile-menu-panel" id="marzoftMobileMenuPanel" aria-hidden="true">
-            <a href="#home">Home</a>
+            <a href="#home" class="is-current" aria-current="location">Home</a>
             <a href="about.html">About</a>
             <a href="services.html">Services</a>
-            <a href="#process">Process</a>
             <a href="#reviews">Reviews</a>
         </div>
     </nav>
@@ -26355,7 +26435,7 @@
             <div class="footer-inner">
                 <div>© 2026 Marzoft Technologies. All rights reserved.</div>
                 <ul class="footer-links">
-                    <li><a href="work.html">Work</a></li>
+                    <li><a href="#home">Home</a></li>
                     <li><a href="about.html">About</a></li>
                     <li><a href="#process">Process</a></li>
                     <li><a href="#approach">Approach</a></li>
@@ -27685,7 +27765,7 @@
             if (!header || !hero) return;
 
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const internalLinks = Array.from(header.querySelectorAll('.nav-links a[href^="#"]'));
+            const internalLinks = Array.from(document.querySelectorAll('.past-nav-links a[href^="#"], #marzoftMobileMenuPanel a[href^="#"], #mobileDrawer a[href^="#"]'));
             const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
             let heroEnd = 0;
             let lastScrollY = window.scrollY;
@@ -27735,9 +27815,10 @@
 
             const updateCurrentLink = () => {
                 const marker = window.innerHeight * .42;
-                let currentId = '';
+                let currentId = 'home';
                 internalLinks.forEach((link) => {
-                    const section = document.querySelector(link.getAttribute('href'));
+                    const href = link.getAttribute('href');
+                    const section = href ? document.querySelector(href) : null;
                     if (section && section.getBoundingClientRect().top <= marker) currentId = section.id;
                 });
                 internalLinks.forEach((link) => {
@@ -33982,7 +34063,7 @@
            to ensure they transition at exactly 768px boundary.
            These use high-specificity selectors to override existing rules. ── */
 
-        /* 850px nav → remap to 768px */
+        /* Keep desktop navigation links clearly visible on 768px-850px tablets too */
         @media (min-width: 768px) and (max-width: 850px) {
             .past-nav-header {
                 top: 12px;
@@ -33994,26 +34075,31 @@
             }
 
             .past-navbar {
-                padding-left: 20px;
+                padding: 0 10px 0 18px;
             }
 
-            .past-nav-links,
+            .past-nav-links {
+                display: flex;
+                gap: 10px;
+                margin-left: 0;
+            }
+
             .past-nav-login {
-                display: none;
+                display: inline-flex;
             }
 
             .past-menu-toggle {
-                display: grid;
+                display: none;
             }
 
             .past-nav-actions {
-                gap: 9px;
+                gap: 8px;
             }
 
             .past-nav-project {
-                min-height: 40px;
-                padding: 0 14px;
-                font-size: .58rem;
+                min-height: 38px;
+                padding: 0 12px;
+                font-size: 10.5px;
             }
         }
     </style>
