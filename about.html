@@ -358,16 +358,18 @@
         }
         .arc-bg-dark {
             background:
-                radial-gradient(ellipse 46% 62% at 74% 58%, rgba(37, 99, 235, 0.13), transparent 68%),
-                radial-gradient(ellipse 40% 44% at 18% 16%, rgba(99, 102, 241, 0.08), transparent 64%),
-                linear-gradient(160deg, #FFFFFF 0%, #F4F7FE 55%, #ECF2FD 100%);
+                radial-gradient(ellipse 68% 58% at 76% 58%, rgba(37, 99, 235, 0.22), transparent 68%),
+                radial-gradient(ellipse 56% 48% at 22% 20%, rgba(99, 102, 241, 0.14), transparent 66%),
+                radial-gradient(ellipse 74% 40% at 50% 82%, rgba(59, 130, 246, 0.14), transparent 72%),
+                linear-gradient(160deg, #FFFFFF 0%, #EEF4FF 55%, #E4EEFD 100%);
             opacity: 1;
         }
         html.dark .arc-bg-dark {
             background:
-                radial-gradient(ellipse 48% 62% at 74% 58%, rgba(37, 99, 235, 0.24), transparent 68%),
-                radial-gradient(ellipse 42% 42% at 20% 18%, rgba(99, 102, 241, 0.14), transparent 64%),
-                linear-gradient(165deg, #030712 0%, #060D21 55%, #040917 100%);
+                radial-gradient(ellipse 66% 56% at 72% 62%, rgba(37, 99, 235, 0.34), transparent 68%),
+                radial-gradient(ellipse 54% 46% at 22% 20%, rgba(99, 102, 241, 0.20), transparent 66%),
+                radial-gradient(ellipse 72% 44% at 48% 86%, rgba(59, 130, 246, 0.20), transparent 72%),
+                linear-gradient(165deg, #030712 0%, #07122D 55%, #040917 100%);
         }
         .arc-bg-white { background: var(--bg-porcelain); opacity: 0; border-radius: 0; }
         .arc-bg-stmt {
@@ -2102,6 +2104,7 @@
             .device-director { display: none !important; }
             .act-layer { position: relative !important; opacity: 1 !important; pointer-events: auto !important; padding: 64px 20px !important; }
             .act-1 { background: var(--bg-dark); }
+            html:not(.dark) .act-1 { background: linear-gradient(160deg, #FFFFFF 0%, #EEF4FF 55%, #E4EEFD 100%); }
             .act-2 { background: var(--bg-porcelain); }
             .act-3 { background: #050811; }
             .act-4 { background: var(--bg-lav); }
@@ -3174,6 +3177,11 @@
                 gsap.killTweensOf(['#standardsRail', '#deviceShell', '#deviceRig', '#dScrPillars', '#dScrStep1', '#dScrStep2', '#dScrStep3', '#dScrChat', '#dScrShowcase']);
 
                 // Set exact initial resting state BEFORE scroll (Phone starts hidden below viewport — clean Act 01 + 03!)
+                gsap.set('#glCanvas', { opacity: 1 });
+                gsap.set('#act1', { opacity: 1 });
+                gsap.set('#fxHeroStage', { opacity: 1, scale: 1, y: 0 });
+                gsap.set('#fxCue', { opacity: 1, y: 0 });
+                gsap.set(['#bgStmt', '#bgWhite', '#bgLav', '#bgOrchid', '#bgMint', '#bgSky', '#bgShowcase'], { opacity: 0 });
                 gsap.set('#deviceShell', { width: d.pw, height: d.ph, borderRadius: d.pr });
                 statusBar?.classList.remove('is-light-ink');
                 gsap.set('#deviceRig', { x: 0, y: Math.round(window.innerHeight * 0.58), scale: d.mob ? 0.84 : 0.90, rotationX: d.mob ? 0 : 14, rotationY: 0, rotationZ: 0, opacity: 0 });
@@ -3232,26 +3240,47 @@
 
                 // ==============================================================
                 // REAL GPU WEBGL FRAGMENT SHADER (Domain-Warped Liquid Silk Light)
-                // Runs natively at 60fps; gracefully falls back to CSS gradient!
+                // Runs natively at 60fps; fp16-safe for all mobile GPUs; singleton loop!
                 // ==============================================================
                 const glCanvas = document.getElementById('glCanvas');
                 const fxCueBar = document.getElementById('fxCueBar');
-                let glState = { active: true, p: 0, targetP: 0, mx: 0.5, my: 0.5 };
+                const glState = window.__mzGlState || (window.__mzGlState = {
+                    active: true, p: 0, targetP: 0, mx: 0.5, my: 0.5, ready: false
+                });
 
                 const initShader = () => {
-                    if (!glCanvas) return;
-                    const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'low-power' });
-                    if (!gl) return;
+                    if (!glCanvas || window.__mzShaderInit) return;
+                    window.__mzShaderInit = true;
+
+                    const gl = glCanvas.getContext('webgl', { antialias: true, alpha: true, powerPreference: 'default' })
+                        || glCanvas.getContext('experimental-webgl', { antialias: true, alpha: true });
+                    if (!gl) {
+                        glCanvas.style.display = 'none';
+                        return;
+                    }
+                    gl.clearColor(0.0, 0.0, 0.0, 0.0);
+                    gl.clear(gl.COLOR_BUFFER_BIT);
+
                     const vsSrc = `attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`;
                     const fsSrc = `
+                        #ifdef GL_FRAGMENT_PRECISION_HIGH
+                        precision highp float;
+                        #else
                         precision mediump float;
+                        #endif
+
                         uniform vec2 uRes;
                         uniform float uTime;
                         uniform float uScroll;
                         uniform vec2 uMouse;
                         uniform float uDark;
 
-                        float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+                        // Bounded polynomial hash — 100% immune to fp16 mobile GPU overflow/NaN!
+                        float hash(vec2 p){
+                            vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+                            p3 += dot(p3, p3.yzx + 33.33);
+                            return fract((p3.x + p3.y) * p3.z);
+                        }
                         float noise(vec2 p){
                             vec2 i = floor(p), f = fract(p);
                             vec2 u = f * f * (3.0 - 2.0 * f);
@@ -3269,9 +3298,8 @@
                             return v;
                         }
                         void main(){
-                            vec2 uv = gl_FragCoord.xy / uRes.xy;
-                            vec2 p = (gl_FragCoord.xy - 0.5 * uRes.xy) / min(uRes.x, uRes.y);
-                            float t = uTime * 0.14 + uScroll * 2.4;
+                            vec2 p = (gl_FragCoord.xy - 0.5 * uRes.xy) / max(1.0, min(uRes.x, uRes.y));
+                            float t = mod(uTime, 600.0) * 0.14 + uScroll * 2.4;
                             vec2 m = (uMouse - 0.5) * 0.28;
 
                             // Domain-warped liquid metal field (Stripe/Apple Pro grade — calm velvet silk, zero harsh plasma!)
@@ -3306,22 +3334,36 @@
                             lightCol = clamp(lightCol, 0.0, 1.0);
 
                             vec3 col = mix(lightCol, darkCol, uDark);
-                            // Gentle film dither preventing gradient banding
-                            col += (hash(gl_FragCoord.xy + fract(uTime)) - 0.5) * 0.008;
+                            // Safe bounded film dither (zero fp16 overflow!)
+                            col += (hash(mod(gl_FragCoord.xy, 256.0) + fract(uTime) * 19.0) - 0.5) * 0.008;
                             gl_FragColor = vec4(col, 1.0);
                         }
                     `;
                     const compile = (type, src) => {
                         const s = gl.createShader(type);
+                        if (!s) return null;
                         gl.shaderSource(s, src);
                         gl.compileShader(s);
+                        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+                            gl.deleteShader(s);
+                            return null;
+                        }
                         return s;
                     };
+                    const vs = compile(gl.VERTEX_SHADER, vsSrc);
+                    const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+                    if (!vs || !fs) {
+                        glCanvas.style.display = 'none';
+                        return;
+                    }
                     const prog = gl.createProgram();
-                    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
-                    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+                    gl.attachShader(prog, vs);
+                    gl.attachShader(prog, fs);
                     gl.linkProgram(prog);
-                    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+                    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+                        glCanvas.style.display = 'none';
+                        return;
+                    }
                     gl.useProgram(prog);
 
                     const buf = gl.createBuffer();
@@ -3339,22 +3381,44 @@
 
                     const resize = () => {
                         const dpr = Math.min(1.5, window.devicePixelRatio || 1);
-                        glCanvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
-                        glCanvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
-                        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+                        const cw = glCanvas.clientWidth || window.innerWidth;
+                        const ch = glCanvas.clientHeight || window.innerHeight;
+                        const w = Math.max(1, Math.round(cw * dpr));
+                        const h = Math.max(1, Math.round(ch * dpr));
+                        if (glCanvas.width !== w || glCanvas.height !== h) {
+                            glCanvas.width = w;
+                            glCanvas.height = h;
+                            gl.viewport(0, 0, w, h);
+                        }
                     };
                     resize();
+                    window.__mzShaderResize = resize;
+                    if (window.ResizeObserver) {
+                        new ResizeObserver(resize).observe(glCanvas);
+                    }
                     window.addEventListener('resize', resize, { passive: true });
                     window.addEventListener('pointermove', (e) => {
                         glState.mx = e.clientX / Math.max(1, window.innerWidth);
                         glState.my = 1.0 - e.clientY / Math.max(1, window.innerHeight);
                     }, { passive: true });
+                    glCanvas.addEventListener('webglcontextlost', (e) => {
+                        e.preventDefault();
+                        glState.ready = false;
+                        glCanvas.style.display = 'none';
+                    }, false);
+                    glCanvas.addEventListener('webglcontextrestored', () => {
+                        glCanvas.style.display = 'block';
+                        window.__mzShaderInit = false;
+                        initShader();
+                    }, false);
 
                     const t0 = performance.now();
                     let curDark = document.documentElement.classList.contains('dark') ? 1 : 0;
+                    glState.ready = true;
                     const render = (now) => {
                         requestAnimationFrame(render);
-                        if (!glState.active) return;
+                        if (!glState.active || !glState.ready) return;
+                        resize();
                         glState.p += (glState.targetP - glState.p) * 0.08;
                         const targetDark = document.documentElement.classList.contains('dark') ? 1 : 0;
                         curDark += (targetDark - curDark) * 0.08;
@@ -3613,8 +3677,10 @@
                         clearTimeout(rTimer);
                         rTimer = setTimeout(() => {
                             const nowMob = window.innerWidth < 1024;
-                            const sizeShift = Math.abs(window.innerHeight - window.__mzLastVh) > 24 || Math.abs(window.innerWidth - window.__mzLastVw) > 32;
-                            if (nowMob !== window.__mzLastMob || sizeShift) {
+                            const widthShift = Math.abs(window.innerWidth - window.__mzLastVw) > 32;
+                            const heightShift = Math.abs(window.innerHeight - window.__mzLastVh) > 24;
+                            // Ignore minor mobile address-bar height changes (keep ScrollTrigger intact!)
+                            if (nowMob !== window.__mzLastMob || widthShift || (!nowMob && heightShift)) {
                                 window.__mzLastMob = nowMob;
                                 window.__mzLastVw = window.innerWidth;
                                 window.__mzLastVh = window.innerHeight;
