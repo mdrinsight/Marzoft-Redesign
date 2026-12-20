@@ -6,7 +6,6 @@
  */
 (() => {
     const STORAGE_KEY = 'marzoft-sfx';
-    const SCROLL_STORAGE_KEY = 'marzoft-sfx-scroll';
 
     const INTERACTIVE_EXPLICIT_SELECTOR = [
         'button',
@@ -89,22 +88,6 @@
     let lastTriggerAt = 0;
     let lastKeyAt = 0;
     let lastKeydownAt = 0;
-    let lastScrollTickAt = 0;
-    let scrollDetentParity = 0;
-    let scrollDistanceAcc = 0;
-    const scrollPositions = new WeakMap();
-
-    const readScrollRootPos = () => {
-        const root = document.scrollingElement || document.documentElement || document.body;
-        return {
-            top: window.scrollY ?? root?.scrollTop ?? 0,
-            left: window.scrollX ?? root?.scrollLeft ?? 0
-        };
-    };
-
-    if (typeof document !== 'undefined' && typeof window !== 'undefined') {
-        scrollPositions.set(document, readScrollRootPos());
-    }
 
     const buildCurve = (damping = 4.0, attackRatio = 0.22) => {
         const size = 64;
@@ -144,22 +127,9 @@
         return isEnabled();
     };
 
-    const isScrollEnabled = () => {
-        try {
-            return localStorage.getItem(SCROLL_STORAGE_KEY) !== 'off';
-        } catch {
-            return true;
-        }
-    };
+    const isScrollEnabled = () => false;
 
-    const setScrollEnabled = (enabled) => {
-        try {
-            localStorage.setItem(SCROLL_STORAGE_KEY, enabled ? 'on' : 'off');
-        } catch {
-            // Preference stays active in memory if storage is blocked.
-        }
-        return isScrollEnabled();
-    };
+    const setScrollEnabled = () => false;
 
     const ensureContext = () => {
         if (typeof window === 'undefined') return null;
@@ -417,16 +387,7 @@
             triggerVibration(4);
         },
 
-        // 15. Whisper Digital-Crown Scroll Droplet
-        scroll(ctx, now) {
-            scrollDetentParity = 1 - scrollDetentParity;
-            const freq = scrollDetentParity ? 680 : 650;
-            const pan = scrollDetentParity ? 0.08 : -0.08;
-            const dest = routePan(ctx, pan);
-            pearlNote(ctx, now, dest, { freq, duration: 0.014, gain: 0.075, curve: CURVE_SOFT });
-        },
-
-        // 16. Serene Final Completion Bloom (reserved solely for submission / auth success)
+        // 15. Serene Final Completion Bloom (reserved solely for submission / auth success)
         success(ctx, now) {
             const destL = routePan(ctx, -0.14);
             const destR = routePan(ctx, 0.14);
@@ -442,15 +403,11 @@
     };
 
     const play = (kind = 'tap', meta = {}) => {
-        if (!isEnabled()) return;
-        if (kind === 'scroll' && !isScrollEnabled()) return;
+        if (!isEnabled() || kind === 'scroll') return;
 
         const nowMs = performance.now();
 
-        if (kind === 'scroll') {
-            if (nowMs - lastScrollTickAt < 105) return;
-            lastScrollTickAt = nowMs;
-        } else if (kind === 'key' || kind === 'keySpace' || kind === 'keyDelete' || kind === 'keyReturn') {
+        if (kind === 'key' || kind === 'keySpace' || kind === 'keyDelete' || kind === 'keyReturn') {
             if (nowMs - lastKeyAt < 18) return;
             lastKeyAt = nowMs;
         } else {
@@ -493,13 +450,13 @@
         }
 
         if (
-            el.matches('.project-back, .project-auth-back, [data-project-back], .modal-close, .close-btn, [data-auth-portal-close], [aria-label*="Close" i]')
+            el.matches('.project-back, .project-auth-back, [data-project-back], .modal-close, .close-btn, [data-auth-portal-close], .profile-close-btn, [aria-label*="Close" i]')
         ) {
             return 'back';
         }
 
         if (
-            el.matches('.faq-item, .faq-header, .faq-question, .past-menu-toggle, .marzoft-mobile-menu-control, .notification-bell, summary')
+            el.matches('.faq-item, .faq-header, .faq-question, .accordion-trigger, .profile-open-btn, .profile-more-btn, .toolkit-trigger, .story-detail-toggle, .past-menu-toggle, .marzoft-mobile-menu-control, .notification-bell, summary')
         ) {
             return 'expand';
         }
@@ -511,7 +468,7 @@
         }
 
         if (
-            el.matches('.project-next, .project-intro-cta, .past-nav-project, .google-auth-button, [type="submit"], .btn-primary, .cta-btn, [data-project-open], .aw-cta')
+            el.matches('.project-next, .project-intro-cta, .past-nav-project, .google-auth-button, [type="submit"], .btn-primary, .cta-btn, [data-project-open], .aw-cta, .about-hero-cta, .btn-hero-story, .btn-solid-primary, .btn-primary-marzoft')
         ) {
             return 'confirm';
         }
@@ -600,6 +557,10 @@
             return;
         }
 
+        if (event.target?.closest?.('[data-rasool-rig]')) {
+            return;
+        }
+
         const resolved = resolveInteractiveTarget(event.target);
         if (resolved && resolved.kind) {
             play(resolved.kind, {
@@ -649,6 +610,7 @@
         }
 
         if (event.key !== 'Enter' && event.key !== ' ') return;
+        if (target?.closest?.('[data-rasool-rig]')) return;
         if (performance.now() - lastPointerTime < 120) return;
         const resolved = resolveInteractiveTarget(target);
         if (resolved && resolved.kind) {
@@ -673,31 +635,6 @@
             play('keySpace');
         } else {
             play('key');
-        }
-    }, { passive: true, capture: true });
-
-    document.addEventListener('scroll', (event) => {
-        if (document.hidden || !isEnabled() || !isScrollEnabled()) return;
-
-        const rawTarget = event.target;
-        const isRootTarget = !rawTarget || rawTarget === document || rawTarget === document.documentElement || rawTarget === document.body;
-        const keyTarget = isRootTarget ? document : rawTarget;
-
-        const pos = isRootTarget
-            ? readScrollRootPos()
-            : { top: rawTarget.scrollTop || 0, left: rawTarget.scrollLeft || 0 };
-
-        const prev = scrollPositions.get(keyTarget) || { top: 0, left: 0 };
-        scrollPositions.set(keyTarget, pos);
-
-        const delta = Math.abs(pos.top - prev.top) + Math.abs(pos.left - prev.left);
-        if (delta <= 0) return;
-
-        scrollDistanceAcc += delta;
-        if (scrollDistanceAcc >= 160 && performance.now() - lastScrollTickAt >= 105) {
-            scrollDistanceAcc = 0;
-            tryResume();
-            play('scroll');
         }
     }, { passive: true, capture: true });
 
