@@ -166,16 +166,16 @@
            02. SHARED MARZOFT NAVBAR & MOBILE CAPSULE (PRESERVED)
            ========================================================================== */
         .theme-toggle-btn {
-            width: 40px;
-            height: 40px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             border: 1px solid rgba(0, 0, 0, 0.08);
             background: #FFFFFF;
             color: #0F172A;
             display: grid;
             place-items: center;
-            font-size: 0.9rem;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+            font-size: 0.78rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
             transition: all 0.3s var(--ease);
         }
 
@@ -219,13 +219,13 @@
         .past-nav-header {
             position: fixed;
             z-index: 2200;
-            top: 18px;
+            top: 14px;
             right: 0;
             left: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 0 24px;
+            padding: 0 20px;
             pointer-events: none;
             transition: transform 0.55s var(--ease);
         }
@@ -236,26 +236,26 @@
 
         .past-nav-pill {
             position: relative;
-            width: min(1180px, 100%);
-            height: 62px;
+            width: min(940px, 100%);
+            height: 48px;
             pointer-events: auto;
         }
 
         .past-nav-glass {
             position: absolute;
             inset: 0;
-            border: 1px solid rgba(47, 87, 172, 0.17);
+            border: 1px solid rgba(47, 87, 172, 0.14);
             border-radius: 999px;
-            background: linear-gradient(105deg, rgba(255, 255, 255, 0.95), rgba(249, 251, 255, 0.90));
-            box-shadow: 0 18px 42px rgba(37, 60, 112, 0.13), inset 0 1px 0 #fff;
-            backdrop-filter: blur(18px);
+            background: linear-gradient(105deg, rgba(255, 255, 255, 0.94), rgba(249, 251, 255, 0.88));
+            box-shadow: 0 10px 28px rgba(37, 60, 112, 0.10), inset 0 1px 0 #fff;
+            backdrop-filter: blur(16px);
         }
 
         html.dark .past-nav-glass {
-            background: linear-gradient(105deg, rgba(8, 14, 36, 0.92), rgba(12, 22, 54, 0.88));
-            border-color: rgba(255, 255, 255, 0.14);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(22px) saturate(160%);
+            background: linear-gradient(105deg, rgba(8, 14, 36, 0.90), rgba(12, 22, 54, 0.86));
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(20px) saturate(150%);
         }
 
         .past-navbar {
@@ -265,13 +265,13 @@
             height: 100%;
             align-items: center;
             justify-content: space-between;
-            padding: 0 12px 0 26px;
+            padding: 0 8px 0 18px;
         }
 
         .past-nav-brand {
             color: #10172b;
-            font: 800 1.08rem/1 'Manrope', sans-serif;
-            letter-spacing: -0.075em;
+            font: 800 0.95rem/1 'Manrope', sans-serif;
+            letter-spacing: -0.065em;
             white-space: nowrap;
         }
 
@@ -281,58 +281,37 @@
 
         .past-nav-brand i {
             display: inline-block;
-            width: 7px;
-            height: 7px;
-            margin: 0 0 0.07em 0.14em;
+            width: 6px;
+            height: 6px;
+            margin: 0 0 0.06em 0.14em;
             border-radius: 50%;
             background: #2c65ea;
-            box-shadow: 0 0 0 4px rgba(44, 101, 234, 0.09);
+            box-shadow: 0 0 0 3px rgba(44, 101, 234, 0.09);
         }
 
         html.dark .past-nav-brand i {
             background: #3B82F6;
-            box-shadow: 0 0 12px #3B82F6, 0 0 24px rgba(59, 130, 246, 0.6);
+            box-shadow: 0 0 10px #3B82F6, 0 0 18px rgba(59, 130, 246, 0.55);
         }
 
         .past-nav-links {
             display: flex;
             align-items: center;
-            gap: 34px;
-            margin-left: 100px;
-        }
-
-        .past-nav-links {
-            display: flex;
-            align-items: center;
-            gap: clamp(18px, 2.2vw, 30px);
+            gap: clamp(14px, 1.8vw, 22px);
             margin-left: 0;
         }
 
         .past-nav-links a,
         .past-nav-login {
             position: relative;
-            color: #59647b;
-            background: transparent;
-            border: 0;
-            white-space: nowrap;
-            font: 800 0.64rem/1 'Manrope', sans-serif;
-            letter-spacing: 0.11em;
-            text-transform: uppercase;
-            transition: color 0.25s ease;
-            position: relative;
             color: #334155;
             background: transparent;
             border: 0;
             white-space: nowrap;
-            font: 700 0.78rem/1 'Manrope', sans-serif;
-            letter-spacing: 0.045em;
+            font: 700 11px/1 'Manrope', sans-serif;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
             transition: color 0.25s ease;
-        }
-
-        html.dark .past-nav-links a,
-        html.dark .past-nav-login {
-            color: #94A3B8;
         }
 
         html.dark .past-nav-links a,
@@ -343,31 +322,15 @@
         .past-nav-links a::after {
             position: absolute;
             right: 0;
-            bottom: -8px;
+            bottom: -6px;
             left: 0;
-            height: 1px;
-            content: "";
-            background: #2861e6;
-            transform: scaleX(0);
-            transform-origin: right;
-            transition: transform 0.3s ease;
-            position: absolute;
-            right: 0;
-            bottom: -7px;
-            left: 0;
-            height: 2px;
+            height: 1.5px;
             border-radius: 999px;
             content: "";
             background: #2563EB;
             transform: scaleX(0);
             transform-origin: right;
             transition: transform 0.3s ease;
-        }
-
-        .past-nav-links a:hover,
-        .past-nav-links a.is-current,
-        .past-nav-login:hover {
-            color: #18213a;
         }
 
         html.dark .past-nav-links a::after {
@@ -396,38 +359,32 @@
         .past-nav-actions {
             display: flex;
             align-items: center;
-            gap: 18px;
-        }
-
-        .past-nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 14px;
+            gap: 10px;
         }
 
         .past-nav-project {
             display: flex;
-            min-height: 44px;
+            min-height: 34px;
             align-items: center;
-            gap: 12px;
-            padding: 0 17px;
+            gap: 7px;
+            padding: 0 13px;
             color: #fff;
             border-radius: 999px;
             background: linear-gradient(135deg, #2c65e8, #173b9b);
-            box-shadow: 0 10px 21px rgba(35, 82, 203, 0.25);
-            font: 850 0.65rem/1 'Manrope', sans-serif;
-            letter-spacing: 0.055em;
+            box-shadow: 0 6px 16px rgba(35, 82, 203, 0.22);
+            font: 800 10px/1 'Manrope', sans-serif;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
         .past-nav-project:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 29px rgba(35, 82, 203, 0.34);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(35, 82, 203, 0.30);
         }
 
         .past-nav-project i {
-            font-size: 1rem;
+            font-size: 0.85rem;
             font-style: normal;
         }
 
@@ -436,60 +393,46 @@
         }
 
         @media (max-width: 1024px) {
-            .past-nav-links {
-                margin-left: 16px;
-                gap: 16px;
+            .past-nav-pill {
+                height: 46px;
             }
 
-            .past-nav-actions {
-                gap: 12px;
-            }
-        }
-
-        @media (max-width: 900px) {
-            .past-nav-links {
-                margin-left: 8px;
-                gap: 12px;
-            }
-        }
-
-        @media (max-width: 1024px) {
             .past-navbar {
-                padding: 0 10px 0 18px;
+                padding: 0 7px 0 15px;
             }
 
             .past-nav-links {
                 margin-left: 0;
-                gap: 14px;
+                gap: 12px;
             }
 
             .past-nav-links a,
             .past-nav-login {
-                font-size: 0.72rem;
+                font-size: 10.5px;
                 letter-spacing: 0.03em;
             }
 
             .past-nav-actions {
-                gap: 10px;
+                gap: 8px;
             }
         }
 
         @media (max-width: 900px) {
             .past-nav-links {
-                gap: 11px;
+                gap: 9px;
             }
 
             .past-nav-links a,
             .past-nav-login {
-                font-size: 0.68rem;
+                font-size: 10px;
                 letter-spacing: 0.02em;
             }
 
             .past-nav-project {
-                min-height: 38px;
-                padding: 0 12px;
-                gap: 6px;
-                font-size: 0.6rem;
+                min-height: 32px;
+                padding: 0 10px;
+                gap: 5px;
+                font-size: 9.5px;
             }
         }
 
@@ -630,6 +573,11 @@
                 font: 750 0.6rem/1 'Manrope', sans-serif;
                 text-transform: uppercase;
             }
+            .marzoft-mobile-project-short { display: none; }
+            @media (max-width: 375px) {
+                .marzoft-mobile-project-full { display: none; }
+                .marzoft-mobile-project-short { display: inline; }
+            }
 
             .marzoft-mobile-menu-control {
                 width: 32px;
@@ -718,6 +666,22 @@
 
             .marzoft-mobile-menu-panel a.is-current {
                 color: #2563EB;
+            }
+
+            .marzoft-mobile-menu-panel a.marzoft-mobile-menu-cta,
+            html:not(.dark) .marzoft-mobile-menu-panel a.marzoft-mobile-menu-cta {
+                margin-top: 8px;
+                min-height: 40px;
+                padding: 0 16px;
+                justify-content: center;
+                gap: 7px;
+                border-bottom: 0;
+                border-radius: 999px;
+                color: #FFFFFF !important;
+                background: linear-gradient(135deg, #2c65e8, #173b9b);
+                box-shadow: 0 8px 20px rgba(35, 82, 203, 0.28);
+                font: 800 0.7rem/1 'Manrope', sans-serif;
+                letter-spacing: 0.05em;
             }
 
             .marzoft-mobile-menu-panel a:last-child {
@@ -4734,11 +4698,11 @@
            ========================================================================== */
         @media (max-width: 1023.98px) {
             .story-arc {
-                height: 520vh;
+                height: 860vh;
             }
 
             .standards-track {
-                height: 195vh;
+                height: 245vh;
             }
 
             .btn-ghost-dark,
@@ -5260,7 +5224,7 @@
             }
 
             .final-cta-section {
-                height: 145vh;
+                height: 185vh;
             }
 
             .closing-sticky {
@@ -6148,7 +6112,7 @@
                         <i class="fa-solid fa-moon dark-icon-moon" aria-hidden="true"></i>
                     </button>
                     <a href="index.html?portal=signin" class="past-nav-login" data-about-portal-entry>Client login</a>
-                    <a href="index.html#booking" class="past-nav-project"><span>Have a project?</span><i
+                    <a href="#booking" class="past-nav-project" data-nav-project><span>Start a Project</span><i
                             aria-hidden="true">↗</i></a>
                 </div>
             </nav>
@@ -6167,8 +6131,9 @@
                 </button>
                 <a class="marzoft-mobile-dashboard" href="index.html?portal=signin" data-about-portal-entry><i
                         class="fa-solid fa-user" aria-hidden="true"></i><span>Login</span></a>
-                <a class="marzoft-mobile-project" href="index.html#booking"><span>Project</span><i
-                        aria-hidden="true">↗</i></a>
+                <a class="marzoft-mobile-project" href="#booking" data-nav-project><span
+                        class="marzoft-mobile-project-full">Start a Project</span><span
+                        class="marzoft-mobile-project-short">Start</span><i aria-hidden="true">↗</i></a>
                 <button class="marzoft-mobile-menu-control" id="marzoftMobileMenuControl" type="button"
                     aria-expanded="false" aria-controls="marzoftMobileMenuPanel" aria-label="Toggle Navigation Menu">
                     <span class="marzoft-mobile-hamburger-line top"></span>
@@ -6181,6 +6146,7 @@
             <a href="about.html" class="is-current" aria-current="page">About</a>
             <a href="services.html">Services</a>
             <a href="index.html#reviews">Reviews</a>
+            <a href="#booking" class="marzoft-mobile-menu-cta" data-nav-project><span>Start a Project</span><i aria-hidden="true">↗</i></a>
         </div>
     </nav>
 
@@ -7232,6 +7198,43 @@
                 }));
             }
 
+            document.querySelectorAll('[data-nav-project]').forEach((trigger) => {
+                trigger.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    if (mobileNav && mobileMenuBtn && mobileMenuPanel) {
+                        mobileNav.classList.remove('is-open');
+                        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                        mobileMenuPanel.setAttribute('aria-hidden', 'true');
+                    }
+                    const booking = document.getElementById('booking');
+                    const flowCard = document.getElementById('projectFlowCard');
+                    if (!booking) return;
+                    const range = Math.max(0, booking.offsetHeight - window.innerHeight);
+                    const targetTop = Math.max(0, window.scrollY + booking.getBoundingClientRect().top + range);
+                    window.scrollTo({ top: targetTop, behavior: reducedMotion ? 'auto' : 'smooth' });
+                    if (!flowCard) return;
+                    if (reducedMotion) {
+                        flowCard.style.pointerEvents = 'auto';
+                        return;
+                    }
+                    const startMs = performance.now();
+                    const waitToReady = () => {
+                        const nearTarget = Math.abs(window.scrollY - targetTop) < 40;
+                        if (nearTarget || performance.now() - startMs > 2600) {
+                            window.ScrollTrigger?.update?.();
+                            if (Math.abs(window.scrollY - targetTop) >= 40) {
+                                window.scrollTo({ top: targetTop, behavior: 'auto' });
+                                window.ScrollTrigger?.update?.();
+                            }
+                            flowCard.style.pointerEvents = 'auto';
+                            return;
+                        }
+                        requestAnimationFrame(waitToReady);
+                    };
+                    requestAnimationFrame(waitToReady);
+                });
+            });
+
             // ==================================================================
             // 3. INTERACTIVE CONTROLS (ACT 06 PROOF ROWS, BRIEF BUILDER, FAQ)
             // ==================================================================
@@ -7445,7 +7448,7 @@
                         trigger: '#storyArc',
                         start: 'top top',
                         end: 'bottom bottom',
-                        scrub: d.mob ? 0.12 : 0.22,
+                        scrub: d.mob ? 0.52 : 0.25,
                         invalidateOnRefresh: true,
                         onUpdate: (self) => {
                             const p = self.progress;
@@ -7859,7 +7862,7 @@
                         trigger: '#standardsSection',
                         start: 'top top',
                         end: 'bottom bottom',
-                        scrub: d.mob ? 0.12 : 0.22,
+                        scrub: d.mob ? 0.48 : 0.24,
                         invalidateOnRefresh: true,
                         onUpdate: (self) => {
                             if (stdProg) stdProg.style.transform = `scaleX(${Math.max(0.14, self.progress).toFixed(3)})`;
@@ -7903,7 +7906,7 @@
                         trigger: '#booking',
                         start: 'top top',
                         end: 'bottom bottom',
-                        scrub: d.mob ? 0.14 : 0.28,
+                        scrub: d.mob ? 0.45 : 0.28,
                         invalidateOnRefresh: true,
                         onUpdate: (self) => {
                             const p = self.progress;

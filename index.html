@@ -98,16 +98,16 @@
 
         /* 1. Theme Switcher Orb */
         .theme-toggle-btn {
-            width: 40px;
-            height: 40px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             border: 1px solid rgba(0, 0, 0, 0.08);
             background: #FFFFFF;
             color: #0F172A;
             display: grid;
             place-items: center;
-            font-size: 0.9rem;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+            font-size: 0.78rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
             transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
             cursor: pointer;
         }
@@ -7761,13 +7761,13 @@
         .past-nav-header {
             position: fixed;
             z-index: 2200;
-            top: 18px;
+            top: 14px;
             right: 0;
             left: 0;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 0 24px;
+            padding: 0 20px;
             pointer-events: none;
             transition: transform .65s cubic-bezier(.16, 1, .3, 1)
         }
@@ -7778,8 +7778,8 @@
 
         .past-nav-pill {
             position: relative;
-            width: min(1180px, 100%);
-            height: 62px;
+            width: min(940px, 100%);
+            height: 48px;
             pointer-events: auto;
             transition: transform .65s cubic-bezier(.16, 1, .3, 1)
         }
@@ -7787,11 +7787,11 @@
         .past-nav-glass {
             position: absolute;
             inset: 0;
-            border: 1px solid rgba(47, 87, 172, .17);
+            border: 1px solid rgba(47, 87, 172, .14);
             border-radius: 999px;
-            background: linear-gradient(105deg, rgba(255, 255, 255, .96), rgba(249, 251, 255, .92));
-            box-shadow: 0 18px 42px rgba(37, 60, 112, .13), inset 0 1px 0 #fff;
-            backdrop-filter: blur(18px)
+            background: linear-gradient(105deg, rgba(255, 255, 255, .94), rgba(249, 251, 255, .88));
+            box-shadow: 0 10px 28px rgba(37, 60, 112, .10), inset 0 1px 0 #fff;
+            backdrop-filter: blur(16px)
         }
 
         .past-navbar {
@@ -7801,30 +7801,30 @@
             height: 100%;
             align-items: center;
             justify-content: space-between;
-            padding: 0 12px 0 26px
+            padding: 0 8px 0 18px
         }
 
         .past-nav-brand {
             color: #10172b;
-            font: 800 1.08rem/1 'Manrope', sans-serif;
-            letter-spacing: -.075em;
+            font: 800 .95rem/1 'Manrope', sans-serif;
+            letter-spacing: -.065em;
             text-decoration: none
         }
 
         .past-nav-brand i {
             display: inline-block;
-            width: 7px;
-            height: 7px;
-            margin: 0 0 .07em .14em;
+            width: 6px;
+            height: 6px;
+            margin: 0 0 .06em .14em;
             border-radius: 50%;
             background: #2c65ea;
-            box-shadow: 0 0 0 4px rgba(44, 101, 234, .09)
+            box-shadow: 0 0 0 3px rgba(44, 101, 234, .09)
         }
 
         .past-nav-links {
             display: flex;
             align-items: center;
-            gap: clamp(18px, 2.2vw, 30px);
+            gap: clamp(14px, 1.8vw, 22px);
             margin-left: 0;
         }
 
@@ -7835,8 +7835,8 @@
             background: transparent;
             border: 0;
             white-space: nowrap;
-            font: 700 12.5px/1 'Manrope', sans-serif;
-            letter-spacing: .045em;
+            font: 700 11px/1 'Manrope', sans-serif;
+            letter-spacing: .04em;
             text-transform: uppercase;
             text-decoration: none;
             transition: color .25s ease
@@ -7845,9 +7845,9 @@
         .past-nav-links a::after {
             position: absolute;
             right: 0;
-            bottom: -7px;
+            bottom: -6px;
             left: 0;
-            height: 2px;
+            height: 1.5px;
             border-radius: 999px;
             content: "";
             background: #2563EB;
@@ -7871,33 +7871,33 @@
         .past-nav-actions {
             display: flex;
             align-items: center;
-            gap: 14px
+            gap: 10px
         }
 
         .past-nav-project {
             display: flex;
-            min-height: 44px;
+            min-height: 34px;
             align-items: center;
-            gap: 12px;
-            padding: 0 17px;
+            gap: 7px;
+            padding: 0 13px;
             color: #fff;
             border-radius: 999px;
             background: linear-gradient(135deg, #2c65e8, #173b9b);
-            box-shadow: 0 10px 21px rgba(35, 82, 203, .25);
-            font: 850 .65rem/1 'Manrope', sans-serif;
-            letter-spacing: .055em;
+            box-shadow: 0 6px 16px rgba(35, 82, 203, .22);
+            font: 800 10px/1 'Manrope', sans-serif;
+            letter-spacing: .04em;
             text-decoration: none;
             text-transform: uppercase;
             transition: transform .3s ease, box-shadow .3s ease
         }
 
         .past-nav-project:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 15px 29px rgba(35, 82, 203, .34)
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(35, 82, 203, .30)
         }
 
         .past-nav-project i {
-            font-size: 1rem;
+            font-size: .85rem;
             font-style: normal
         }
 
@@ -21553,21 +21553,21 @@
         }
 
         .past-nav-pill {
-            width: min(1160px, 100%);
-            height: 60px
+            width: min(940px, 100%);
+            height: 48px
         }
 
         .past-navbar {
-            padding: 0 12px 0 24px
+            padding: 0 8px 0 18px
         }
 
         .past-nav-links {
-            gap: clamp(18px, 2.2vw, 30px);
+            gap: clamp(14px, 1.8vw, 22px);
             margin-left: 0
         }
 
         .past-nav-project {
-            min-height: 42px
+            min-height: 34px
         }
 
         .reviews-section.past-reviews-section {
@@ -22021,42 +22021,46 @@
         }
 
         @media (max-width: 1024px) {
+            .past-nav-pill {
+                height: 46px
+            }
+
             .past-navbar {
-                padding: 0 10px 0 18px
+                padding: 0 7px 0 15px
             }
 
             .past-nav-links {
                 margin-left: 0;
-                gap: 14px
+                gap: 12px
             }
 
             .past-nav-links a,
             .past-nav-login {
-                font-size: 11.5px;
+                font-size: 10.5px;
                 letter-spacing: .03em
             }
 
             .past-nav-actions {
-                gap: 10px
+                gap: 8px
             }
         }
 
         @media (max-width: 900px) {
             .past-nav-links {
-                gap: 11px
+                gap: 9px
             }
 
             .past-nav-links a,
             .past-nav-login {
-                font-size: 11px;
+                font-size: 10px;
                 letter-spacing: .02em
             }
 
             .past-nav-project {
-                min-height: 38px;
-                padding: 0 12px;
-                gap: 6px;
-                font-size: .6rem
+                min-height: 32px;
+                padding: 0 10px;
+                gap: 5px;
+                font-size: 9.5px
             }
         }
 
@@ -24796,7 +24800,7 @@
                     </button>
                     <button type="button" class="past-nav-login" data-auth-portal-open
                         data-marzoft-dashboard-entry>Client login</button>
-                    <a href="#booking" class="past-nav-project" data-nav-project><span>Have a project?</span><i
+                    <a href="#booking" class="past-nav-project" data-nav-project><span>Start a Project</span><i
                             aria-hidden="true">↗</i></a>
                     <button class="past-menu-toggle" id="menuToggle" type="button" aria-label="Open Navigation Menu"
                         aria-expanded="false" aria-controls="mobileDrawer"><span></span><span></span></button>
@@ -24809,9 +24813,10 @@
                 <li><a href="about.html">About</a></li>
                 <li><a href="services.html">Services</a></li>
                 <li><a href="#reviews">Reviews</a></li>
+                <li><a href="#booking" data-nav-project>Start a Project</a></li>
             </ul>
             <div class="past-mobile-actions">
-                <a href="#booking" data-nav-project>Have a project? <span>↗</span></a>
+                <a href="#booking" data-nav-project>Start a Project <span>↗</span></a>
                 <button type="button" data-auth-portal-open data-marzoft-dashboard-entry>Client login / dashboard
                     <span>→</span></button>
             </div>
@@ -24832,8 +24837,8 @@
                     data-marzoft-dashboard-entry><i class="fa-solid fa-user"
                         aria-hidden="true"></i><span>Dashboard</span></button>
                 <a class="marzoft-mobile-project" href="#booking" data-nav-project><span
-                        class="marzoft-mobile-project-full">Have a project?</span><span
-                        class="marzoft-mobile-project-short">Project</span><i aria-hidden="true">↗</i></a>
+                        class="marzoft-mobile-project-full">Start a Project</span><span
+                        class="marzoft-mobile-project-short">Start</span><i aria-hidden="true">↗</i></a>
                 <button class="marzoft-mobile-menu-control" id="marzoftMobileMenuControl" type="button"
                     aria-expanded="false" aria-controls="marzoftMobileMenuPanel" aria-label="Toggle Navigation Menu">
                     <span class="marzoft-mobile-hamburger-line top"></span>
@@ -24846,6 +24851,7 @@
             <a href="about.html">About</a>
             <a href="services.html">Services</a>
             <a href="#reviews">Reviews</a>
+            <a href="#booking" class="marzoft-mobile-menu-cta" data-nav-project><span>Start a Project</span><i aria-hidden="true">↗</i></a>
         </div>
     </nav>
 
@@ -27917,11 +27923,18 @@
                 trigger.addEventListener('click', (event) => {
                     event.preventDefault();
                     closeMobileDrawer();
+                    const mobileNav = document.getElementById('marzoftMobileNav');
+                    const mobileBtn = document.getElementById('marzoftMobileMenuControl');
+                    const mobilePanel = document.getElementById('marzoftMobileMenuPanel');
+                    if (mobileNav && mobileBtn && mobilePanel) {
+                        mobileNav.classList.remove('is-open');
+                        mobileBtn.setAttribute('aria-expanded', 'false');
+                        mobilePanel.setAttribute('aria-hidden', 'true');
+                    }
                     window.dispatchEvent(new CustomEvent('marzoft:close-auth-portal'));
                     showNavigation();
                     const booking = document.getElementById('booking');
                     booking?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
-                    window.setTimeout(() => document.querySelector('[data-project-open]')?.click(), reducedMotion ? 0 : 620);
                 });
             });
 
@@ -29281,7 +29294,7 @@
            MOBILE WOW EDITION - NATURAL FLOW REPAIR
            Every rule below is mobile-only; approved desktop rendering is unchanged.
            ========================================================= */
-        @media (max-width: 768px) {
+        @media (max-width: 767.98px) {
             html {
                 font-size: 16px;
                 overflow-x: hidden;
@@ -30204,7 +30217,7 @@
 
     <style id="mobile-cohesion-pass">
         /* Final mobile-only cohesion pass: restores a deliberate hierarchy without touching desktop. */
-        @media (max-width: 768px) {
+        @media (max-width: 767.98px) {
 
             /* Navigation: three clear touch targets with the secondary account action kept in the drawer. */
             .past-nav-header {
@@ -33775,6 +33788,25 @@
             html:not(.dark) .marzoft-mobile-menu-panel a:active {
                 color: #0B1020;
             }
+
+            .marzoft-mobile-menu-panel a.marzoft-mobile-menu-cta,
+            html:not(.dark) .marzoft-mobile-menu-panel a.marzoft-mobile-menu-cta {
+                margin-top: 8px;
+                min-height: 40px;
+                padding: 0 16px;
+                justify-content: center;
+                gap: 7px;
+                border-bottom: 0;
+                border-radius: 999px;
+                color: #FFFFFF !important;
+                background: linear-gradient(135deg, #2c65e8, #173b9b);
+                box-shadow: 0 8px 20px rgba(35, 82, 203, .28);
+                font: 800 .7rem/1 'Manrope', sans-serif;
+                letter-spacing: .05em;
+                opacity: 1 !important;
+                transform: none !important;
+                animation: none !important;
+            }
         }
 
         @media (max-width: 420px) {
@@ -34067,20 +34099,20 @@
         @media (min-width: 768px) and (max-width: 850px) {
             .past-nav-header {
                 top: 12px;
-                padding: 0 14px;
+                padding: 0 12px;
             }
 
             .past-nav-pill {
-                height: 58px;
+                height: 46px;
             }
 
             .past-navbar {
-                padding: 0 10px 0 18px;
+                padding: 0 7px 0 15px;
             }
 
             .past-nav-links {
                 display: flex;
-                gap: 10px;
+                gap: 8px;
                 margin-left: 0;
             }
 
@@ -34093,13 +34125,13 @@
             }
 
             .past-nav-actions {
-                gap: 8px;
+                gap: 6px;
             }
 
             .past-nav-project {
-                min-height: 38px;
-                padding: 0 12px;
-                font-size: 10.5px;
+                min-height: 31px;
+                padding: 0 10px;
+                font-size: 9.5px;
             }
         }
     </style>
@@ -34954,6 +34986,7 @@
 
             menuPanel.querySelectorAll('a').forEach((link) => {
                 link.addEventListener('click', () => setMenu(false));
+                if (link.hasAttribute('data-nav-project')) return;
                 if (!link.getAttribute('href')?.startsWith('#')) return;
                 link.addEventListener('click', (event) => {
                     const destination = document.querySelector(link.getAttribute('href'));
