@@ -998,20 +998,30 @@
 
         .arc-bg-stmt {
             background:
-                radial-gradient(ellipse 58% 38% at 50% 50%, rgba(10, 15, 28, 0.42) 0%, transparent 74%),
-                #010103;
+                radial-gradient(ellipse 64% 48% at 50% 48%, rgba(37, 99, 235, 0.09) 0%, rgba(99, 102, 241, 0.04) 48%, transparent 76%),
+                linear-gradient(165deg, #FFFFFF 0%, #F4F7FF 52%, #EBF2FF 100%);
             opacity: 0;
         }
 
-        /* Whisper-subtle fine film grain so the deep dark screen feels tactile */
+        html.dark .arc-bg-stmt {
+            background:
+                radial-gradient(ellipse 58% 38% at 50% 50%, rgba(10, 15, 28, 0.42) 0%, transparent 74%),
+                #010103;
+        }
+
+        /* Whisper-subtle fine film grain so the screen feels tactile in both light & dark modes */
         .arc-bg-stmt::before {
             content: "";
             position: absolute;
             inset: 0;
             pointer-events: none;
-            opacity: 0.032;
+            opacity: 0.022;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
             background-size: 180px 180px;
+        }
+
+        html.dark .arc-bg-stmt::before {
+            opacity: 0.032;
         }
 
         .arc-bg-lav {
@@ -2404,14 +2414,26 @@
             height: clamp(180px, 28vh, 280px);
             transform: translate(-50%, -50%);
             border-radius: 999px;
-            background: radial-gradient(ellipse 52% 46% at 50% 50%, rgba(30, 64, 175, 0.10) 0%, rgba(30, 64, 175, 0.03) 48%, transparent 72%);
+            background: radial-gradient(ellipse 52% 46% at 50% 50%, rgba(37, 99, 235, 0.12) 0%, rgba(99, 102, 241, 0.04) 48%, transparent 72%);
             pointer-events: none;
             z-index: 0;
+        }
+
+        html.dark .act-3-beam {
+            background: radial-gradient(ellipse 52% 46% at 50% 50%, rgba(30, 64, 175, 0.10) 0%, rgba(30, 64, 175, 0.03) 48%, transparent 72%);
         }
 
         .act-3-inner>*:not(.act-3-beam) {
             position: relative;
             z-index: 1;
+        }
+
+        .act-3 .kicker--light {
+            color: #2563EB;
+        }
+
+        html.dark .act-3 .kicker--light {
+            color: #93C5FD;
         }
 
         .act-3-stmt {
@@ -2421,8 +2443,12 @@
             font-size: clamp(2.6rem, 5.2vw, 4.75rem);
             line-height: 1.16;
             letter-spacing: 0.004em;
-            color: #FFFFFF;
+            color: #080F22;
             -webkit-font-smoothing: antialiased;
+        }
+
+        html.dark .act-3-stmt {
+            color: #FFFFFF;
         }
 
         .s-word {
@@ -2430,7 +2456,7 @@
             opacity: 0.14;
             margin-inline: 0;
             transform: translateY(14px);
-            background: linear-gradient(180deg, #FFFFFF 0%, #F1F6FF 62%, #CBE0FD 100%);
+            background: linear-gradient(180deg, #080F22 0%, #162344 62%, #294275 100%);
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
@@ -2438,7 +2464,21 @@
             margin: -0.04em -0.03em -0.08em -0.01em;
         }
 
+        html.dark .s-word {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F1F6FF 62%, #CBE0FD 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
         .s-word--calm {
+            background: linear-gradient(135deg, #0B1530 0%, #1E40AF 52%, #2563EB 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        html.dark .s-word--calm {
             background: linear-gradient(135deg, #FFFFFF 0%, #CFE7FF 48%, #93C5FD 100%);
             -webkit-background-clip: text;
             background-clip: text;
@@ -2452,13 +2492,21 @@
             font-size: 1.14em;
             line-height: 1;
             letter-spacing: 0.01em;
-            background: linear-gradient(135deg, #FFFFFF 0%, #8FD0FF 38%, #4F92FF 72%, #93C5FD 100%);
+            background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 44%, #4F46E5 78%, #1D4ED8 100%);
             background-size: 200% auto;
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
             padding: 0.06em 0.12em 0.12em 0.06em;
             margin: -0.06em -0.07em -0.12em -0.03em;
+        }
+
+        html.dark .s-word--em {
+            background: linear-gradient(135deg, #FFFFFF 0%, #8FD0FF 38%, #4F92FF 72%, #93C5FD 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
         }
 
         .act-3-break {
@@ -2470,19 +2518,28 @@
             width: min(220px, 42vw);
             height: 1px;
             margin: 30px auto 18px;
-            background: linear-gradient(90deg, transparent 0%, rgba(125, 196, 255, 0.85) 50%, transparent 100%);
+            background: linear-gradient(90deg, transparent 0%, rgba(37, 99, 235, 0.55) 50%, transparent 100%);
             transform-origin: center;
             will-change: transform, opacity;
+        }
+
+        html.dark .act-3-rule {
+            background: linear-gradient(90deg, transparent 0%, rgba(125, 196, 255, 0.85) 50%, transparent 100%);
         }
 
         .act-3-foot {
             margin-top: 0;
             font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
-            font-weight: 400;
+            font-weight: 500;
             font-size: clamp(0.84rem, 1vw, 0.96rem);
             letter-spacing: 0.02em;
-            color: #9FB0CC;
+            color: #475569;
             will-change: opacity, transform;
+        }
+
+        html.dark .act-3-foot {
+            font-weight: 400;
+            color: #9FB0CC;
         }
 
         /* ACT 04 — How We Work (Unique Asymmetric Process Stage: Phone LEFT + Animated Spine RIGHT, ZERO wires!) */
