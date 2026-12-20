@@ -573,10 +573,19 @@
                 font: 750 0.6rem/1 'Manrope', sans-serif;
                 text-transform: uppercase;
             }
-            .marzoft-mobile-project-short { display: none; }
+
+            .marzoft-mobile-project-short {
+                display: none;
+            }
+
             @media (max-width: 375px) {
-                .marzoft-mobile-project-full { display: none; }
-                .marzoft-mobile-project-short { display: inline; }
+                .marzoft-mobile-project-full {
+                    display: none;
+                }
+
+                .marzoft-mobile-project-short {
+                    display: inline;
+                }
             }
 
             .marzoft-mobile-menu-control {
@@ -6103,6 +6112,7 @@
                     <a href="about.html" class="is-current" aria-current="page">About</a>
                     <a href="services.html">Services</a>
                     <a href="index.html#reviews">Reviews</a>
+                    <a href="#booking" data-nav-project>Start a Project</a>
                 </div>
                 <div class="past-nav-actions">
                     <button type="button" class="theme-toggle-btn" id="themeToggle" aria-label="Theme: System (Auto)"
@@ -6112,8 +6122,9 @@
                         <i class="fa-solid fa-moon dark-icon-moon" aria-hidden="true"></i>
                     </button>
                     <a href="index.html?portal=signin" class="past-nav-login" data-about-portal-entry>Client login</a>
-                    <a href="#booking" class="past-nav-project" data-nav-project><span>Start a Project</span><i
-                            aria-hidden="true">↗</i></a>
+                    <a href="#booking" class="past-nav-project" data-nav-project><span>Have a project?</span><i <a
+                            href="#booking" class="past-nav-project" data-nav-project><span>Start a Project</span><i
+                                aria-hidden="true">↗</i></a>
                 </div>
             </nav>
         </div>
@@ -6131,6 +6142,8 @@
                 </button>
                 <a class="marzoft-mobile-dashboard" href="index.html?portal=signin" data-about-portal-entry><i
                         class="fa-solid fa-user" aria-hidden="true"></i><span>Login</span></a>
+                <a class="marzoft-mobile-project" href="#booking" data-nav-project><span>Project</span><i
+                        aria-hidden="true">↗</i></a>
                 <a class="marzoft-mobile-project" href="#booking" data-nav-project><span
                         class="marzoft-mobile-project-full">Start a Project</span><span
                         class="marzoft-mobile-project-short">Start</span><i aria-hidden="true">↗</i></a>
@@ -6146,7 +6159,9 @@
             <a href="about.html" class="is-current" aria-current="page">About</a>
             <a href="services.html">Services</a>
             <a href="index.html#reviews">Reviews</a>
-            <a href="#booking" class="marzoft-mobile-menu-cta" data-nav-project><span>Start a Project</span><i aria-hidden="true">↗</i></a>
+            <a href="#booking" data-nav-project>Start a Project</a>
+            <a href="#booking" class="marzoft-mobile-menu-cta" data-nav-project><span>Start a Project</span><i
+                    aria-hidden="true">↗</i></a>
         </div>
     </nav>
 
@@ -7215,24 +7230,29 @@
                     if (!flowCard) return;
                     if (reducedMotion) {
                         flowCard.style.pointerEvents = 'auto';
+                        if (!flowCard.classList.contains('is-started')) flowCard.querySelector('[data-project-open]')?.click();
                         return;
                     }
                     const startMs = performance.now();
-                    const waitToReady = () => {
-                        const nearTarget = Math.abs(window.scrollY - targetTop) < 40;
-                        if (nearTarget || performance.now() - startMs > 2600) {
-                            window.ScrollTrigger?.update?.();
-                            if (Math.abs(window.scrollY - targetTop) >= 40) {
-                                window.scrollTo({ top: targetTop, behavior: 'auto' });
-                                window.ScrollTrigger?.update?.();
-                            }
-                            flowCard.style.pointerEvents = 'auto';
-                            return;
-                        }
-                        requestAnimationFrame(waitToReady);
-                    };
-                    requestAnimationFrame(waitToReady);
-                });
+                    const waitAndOpen = () => {
+                        const nearTarget = Math.abs(window.scrollY - targetTop) < 36;
+                        const activeFlow = getComputedStyle(flowCard).pointerEvents !== 'none';
+                        if ((nearTarget && activeFlow) || performance.now() - startMs > 1250) {
+                            const waitToReady = () => {
+                                const nearTarget = Math.abs(window.scrollY - targetTop) < 40;
+                                if (nearTarget || performance.now() - startMs > 1250) {
+                                    flowCard.style.pointerEvents = 'auto';
+                                    if (!flowCard.classList.contains('is-started')) {
+                                        flowCard.querySelector('[data-project-open]')?.click();
+                                    }
+                                    return;
+                                }
+                                requestAnimationFrame(waitAndOpen);
+                                requestAnimationFrame(waitToReady);
+                            };
+                            requestAnimationFrame(waitAndOpen);
+                            requestAnimationFrame(waitToReady);
+                        });
             });
 
             // ==================================================================
